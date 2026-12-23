@@ -1,0 +1,200 @@
+[
+  {
+    "id": "meenu",
+    "kind": "genuine",
+    "states": 6,
+    "nodes": 2,
+    "unreached": [],
+    "endings": [
+      "left",
+      "waited"
+    ],
+    "longestPath": 1,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 0
+  },
+  {
+    "id": "kadak",
+    "kind": "scam",
+    "states": 18,
+    "nodes": 6,
+    "unreached": [],
+    "endings": [
+      "left",
+      "waited"
+    ],
+    "longestPath": 4,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 8
+  },
+  {
+    "id": "mohan",
+    "kind": "genuine",
+    "states": 12,
+    "nodes": 3,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "checked",
+      "left",
+      "trusted",
+      "waited"
+    ],
+    "longestPath": 3,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 0
+  },
+  {
+    "id": "newnumber",
+    "kind": "scam",
+    "states": 29,
+    "nodes": 7,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "checked",
+      "left",
+      "waited"
+    ],
+    "longestPath": 6,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 5
+  },
+  {
+    "id": "meenunew",
+    "kind": "genuine",
+    "states": 12,
+    "nodes": 3,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "checked",
+      "left",
+      "trusted",
+      "waited"
+    ],
+    "longestPath": 3,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 0
+  },
+  {
+    "id": "scan",
+    "kind": "scam",
+    "states": 26,
+    "nodes": 5,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "left",
+      "waited"
+    ],
+    "longestPath": 4,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 4
+  },
+  {
+    "id": "parcel",
+    "kind": "scam",
+    "states": 16,
+    "nodes": 4,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "left",
+      "waited"
+    ],
+    "longestPath": 4,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 3
+  },
+  {
+    "id": "power",
+    "kind": "scam",
+    "states": 23,
+    "nodes": 6,
+    "unreached": [],
+    "endings": [
+      "checked",
+      "left",
+      "waited"
+    ],
+    "longestPath": 6,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 5
+  },
+  {
+    "id": "bank",
+    "kind": "genuine",
+    "states": 10,
+    "nodes": 2,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "checked",
+      "left",
+      "trusted",
+      "waited"
+    ],
+    "longestPath": 2,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 0
+  },
+  {
+    "id": "job",
+    "kind": "scam",
+    "states": 20,
+    "nodes": 5,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "left",
+      "waited"
+    ],
+    "longestPath": 5,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 5
+  },
+  {
+    "id": "group",
+    "kind": "scam",
+    "states": 23,
+    "nodes": 6,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "left",
+      "waited"
+    ],
+    "longestPath": 5,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 5
+  },
+  {
+    "id": "share",
+    "kind": "scam",
+    "states": 16,
+    "nodes": 4,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "checked",
+      "left",
+      "waited"
+    ],
+    "longestPath": 3,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 5
+  }
+]

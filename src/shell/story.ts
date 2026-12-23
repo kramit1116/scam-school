@@ -73,6 +73,7 @@ export function playStory(story: Story, hooks: Hooks) {
     show(
       { mood: 'dark', fixed: true, stop: hooks.stop },
       h('div', { class: 'call' },
+        h('h1', { class: 'sr' }, t(story.who)),
         h('div', { class: 'video' },
           art(puppet(story.costume), 'face'),
           h('div', { class: 'edge' }),
@@ -158,7 +159,7 @@ export function playStory(story: Story, hooks: Hooks) {
     show(
       { mood: 'calm', stop: hooks.stop },
       h('div', { class: 'page web' },
-        h('p', { class: 'url' }, t('pageName')),
+        h('h1', { class: 'url' }, t('pageName')),
         h('div', { class: 'parcel', 'aria-hidden': 'true' }),
         h('p', { class: 'say', 'aria-live': 'assertive' }),
         h('div', { class: 'opts push' }),
