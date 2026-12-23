@@ -127,7 +127,7 @@ export function playStory(story: Story, hooks: Hooks) {
     view = 'chat';
     const sms = story.channel === 'sms';
     show(
-      { mood: 'calm', fixed: true, stop: hooks.stop },
+      { mood: 'calm', stop: hooks.stop },
       h('div', { class: `chat${sms ? ' sms' : ''}` },
         h('header', {},
           art(face(story), 'avatar'),
@@ -135,7 +135,6 @@ export function playStory(story: Story, hooks: Hooks) {
         log,
         h('div', { class: 'acts' }, h('div', { class: 'opts' }), button(t(sms ? 'closeMsg' : 'closeChat'), leave, 'plain', 'off'))),
     );
-    log.scrollTop = log.scrollHeight;
     focus('#off');
   }
 
@@ -190,7 +189,6 @@ export function playStory(story: Story, hooks: Hooks) {
     );
     // On a small screen with large text, bring the first reply into view and leave his words above it.
     box.firstElementChild?.scrollIntoView?.({ block: 'nearest' });
-    if (view === 'chat') log.scrollTop = log.scrollHeight;
     // Only calls push on by themselves; a chat or a page waits as long as you like.
     if (view === 'call' && !hold) {
       const wait = node.idle ? (node.choices.length ? (loud() ? 9000 : 15000) : 2500) : 30000;
@@ -249,13 +247,14 @@ export function playStory(story: Story, hooks: Hooks) {
       if (view === 'chat') {
         const typing = h('p', { class: 'msg typing', 'aria-hidden': 'true' }, t('typing'));
         log.append(typing);
-        log.scrollTop = log.scrollHeight;
+        typing.scrollIntoView?.({ block: 'nearest' });
         later(() => {
           typing.remove();
           if (mine !== turn) return;
           const from = line.from && line.from !== story.costume ? art(bust(line.from), 'avatar') : false;
-          log.append(line.note ? h('p', { class: 'did' }, text) : h('div', { class: `msg them${line.from ? ' group' : ''}` }, from, h('p', {}, text)));
-          log.scrollTop = log.scrollHeight;
+          const bubble = line.note ? h('p', { class: 'did' }, text) : h('div', { class: `msg them${line.from ? ' group' : ''}` }, from, h('p', {}, text));
+          log.append(bubble);
+          bubble.scrollIntoView?.({ block: 'nearest' });
           sound()?.pop();
           later(next, 600 + text.length * 30);
         }, 800);

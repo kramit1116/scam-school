@@ -1,5 +1,6 @@
 # Progress
 
-- Done: design, and a prototype of the shouted call (`prototype/`), looked at in pictures and rendered audio.
-- Next: milestone 1 in `docs/design.md`. Carry over the puppet, the sounds and the timing.
-- Known: headless Chromium has no speech voices, so the spoken path of the prototype has never been heard.
+- Done: milestones 1 to 5 of `docs/design.md`, and "Done means". `npm run check` passes.
+- Next: review.
+- Known: speech never heard with a real voice; not tried on a device; first load is 7 KB under budget (Mukta Devanagari
+  700, 105 KB, is the thing to drop if something must be added).

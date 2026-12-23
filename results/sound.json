@@ -1,0 +1,34 @@
+{
+  "ring": {
+    "rmsDb": -28.9,
+    "peak": 0.22
+  },
+  "shoutSoft": {
+    "rmsDb": -25.2,
+    "peak": 0.49
+  },
+  "shoutHardWithHeart": {
+    "rmsDb": -17.9,
+    "peak": 0.89
+  },
+  "withoutShouting": {
+    "rmsDb": -40.6,
+    "peak": 0.09
+  },
+  "message": {
+    "rmsDb": -40.4,
+    "peak": 0.08
+  },
+  "capLands": {
+    "rmsDb": -41.3,
+    "peak": 0.09
+  },
+  "relief": {
+    "rmsDb": -22.6,
+    "peak": 0.34
+  },
+  "greeting": {
+    "rmsDb": -30.4,
+    "peak": 0.23
+  }
+}

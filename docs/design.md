@@ -2,6 +2,11 @@
 
 Hindi name **बहुरूपिया**, English name **The man of many costumes**. The repo stays `scam-school`.
 
+Built as designed below, with these changes, each found by looking at it: the moustache drops to his shirt (hanging from
+one side read as a smear); a number nobody has saved shows no face, so the two new-number stories look the same; only calls
+are held to one screen, chats and pages scroll, because at 200% text a fixed chat left no room for the replies; the clock is
+ochre; the practice strip is shorter.
+
 ## Who it is for
 
 Someone of 60 or 70 whose phone rings with numbers they do not know. They were raised to respect a uniform and to be polite
@@ -37,14 +42,14 @@ The art form is honoured, not mocked: one line in "About" says who bahurupiyas a
 
 ### What the prototype showed
 
-`prototype/` is a working version of this moment. Played in a headless browser and looked at in pictures; not tested with real people.
+A throwaway prototype of this moment came first (in the history at `91c675e`). Played in a headless browser and looked at in pictures; not tested with real people.
 
 - The flat puppet is threatening when he leans in, his brows drop and the edges redden. No photo or realistic face is needed.
 - The silence works because it is total: rendered audio goes from -17.5 dB RMS to nothing. Do not put a "success" sound there.
   The order that felt right: cut, silence 1.3 s, the words, the cap at 2.7 s, one low chord at 4.3 s.
 - **The clock reaching zero and nothing happening** ("Er… one LAST chance!") is the second-best thing in it. Keep it.
 - "Hang up" slid off the screen at 200% text and on a 640 px tall phone. The call is now exactly one screen tall and only the
-  replies scroll. Keep `shoot.mjs`'s check as a real test.
+  replies scroll. That check is now `tests/browser/moment.test.ts`.
 - Still weak: at 200% text on a 360 x 640 screen, his face is almost gone. Let the face take the caption's place while he
   speaks if there is a tidy way; the button and words matter more.
 
@@ -139,7 +144,7 @@ phone's settings. The narrator and buttons are read aloud on a tap of one large 
 
 - TypeScript, Vite, no framework. Installable web app with a small hand-written service worker; everything is cached on the first visit.
 - `src/core/`: stories as data, and a pure `step(state, action)`; no DOM, time or sound. The bot, the replay and the
-  screens all use this. `prototype/story.js` is the seed.
+  screens all use this. 
 - `src/shell/`: phone screens (home, call, video call, chat, SMS, pay), the puppet, sound and speech.
 - `src/strings/`: Hindi and English side by side in one file; a missing translation fails the type check.
 - Progress is one small `localStorage` record: stories seen, language, shouting or not. "Forget everything" clears it. No network calls.

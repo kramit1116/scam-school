@@ -79,7 +79,7 @@ export function makeSound(ctx: BaseAudioContext) {
   }
 
   /** A message arriving. */
-  const pop = (t = ctx.currentTime) => strike(t, 880, 0.12, 0.12);
+  const pop = (t = ctx.currentTime) => strike(t, 880, 0.25, 0.14);
 
   /** Stops everything at once. With `click`, the sound of a line going dead. */
   function cut(click = false, t = ctx.currentTime) {
