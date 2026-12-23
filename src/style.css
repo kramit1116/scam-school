@@ -13,7 +13,7 @@ body{font:400 1.1rem/1.5 Mukta,system-ui,sans-serif;color:var(--ink);background:
 body.night #phone{background:var(--neel)}body.dark #phone{background:var(--ink)}body.real #phone{background:var(--real)}
 @media(min-width:600px){body{padding:2rem 0;min-height:100vh}#phone{min-height:min(50rem,calc(100vh - 4rem));border:14px solid var(--ink);border-radius:2.4rem;overflow:hidden}}
 #strip{background:var(--brass);border-bottom:4px double var(--geru);display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.25rem .5rem .25rem .8rem;position:relative;z-index:5}
-#strip p{font-weight:700;font-size:.82rem;line-height:1.2;flex:1}
+#strip p{font-weight:700;font-size:min(.82rem,6vw);line-height:1.2;flex:1}
 #strip .chip{font-size:.9rem;min-height:48px;min-width:48px;padding:.2rem .6rem;flex:none;background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
 #screen{flex:1;display:flex;flex-direction:column;position:relative;min-height:0}
 h1,h2{font-family:Yatra,serif;font-weight:400;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
@@ -30,7 +30,7 @@ button.plain{background:none;color:var(--neel);border-color:var(--neel)}
 .opts{display:grid;gap:.6rem}
 .redline{display:flex;gap:.8rem;align-items:center;font-weight:700}.redline i{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--red)}
 .toast{position:absolute;left:.8rem;right:.8rem;bottom:.8rem;background:var(--ink);color:#fff;border-radius:.7rem;padding:.8rem 1rem;z-index:9}
-.bust,.avatar{border-radius:50%;overflow:hidden;background:#5d6b4a}
+.bust,.avatar{position:relative;isolation:isolate;border-radius:50%;overflow:hidden;background:#5d6b4a}
 .bust svg,.avatar svg{width:100%;height:100%;display:block}
 .welcome{align-items:center;text-align:center}.welcome .bust{width:min(13rem,60vw);aspect-ratio:1;border:6px solid var(--brass);margin-top:1rem}.welcome h1{font-size:min(3rem,15vw)}.welcome .opts{width:100%}.welcome .opts button{min-height:4.2rem;font-size:1.4rem}
 /* ringing */
@@ -50,7 +50,10 @@ body.fixed #phone{height:100vh;height:100dvh;min-height:0}
 /* the call */
 .call{background:var(--ink);color:#fff}
 .video{position:relative;overflow:hidden}
-.call .video{flex:1 1 9rem;min-height:5rem}
+.call .video{flex:1 1 0;min-height:min(9rem,24vh)}
+.middle{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.middle>*{flex:none}
+.call .acts{flex:none;padding-top:.3rem}
 .face,.puppet{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
 .body{transform-origin:195px 420px;transform:scale(calc(1 + var(--p,0)*.34)) translateY(calc(var(--p,0)*22px));transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
 .head{transform-origin:195px 370px;transform:rotate(calc(var(--n,0)*5deg)) translateY(calc(var(--m,0)*-7px))}
@@ -62,18 +65,18 @@ body.fixed #phone{height:100vh;height:100dvh;min-height:0}
 .arm{transform-origin:330px 540px;transform:rotate(calc(8deg - var(--p,0)*16deg + var(--m,0)*-5deg)) scale(calc(.9 + var(--p,0)*.18))}
 .sheepish,.smile{opacity:0}
 .kind .smile{opacity:1}.kind .mouth{opacity:0;transform:scaleY(calc(var(--m,0)*1.2))}.kind .lid{transform:scaleY(.45)}
-.kind .left{transform:translateY(-4px) rotate(-5deg)}.kind .right{transform:translateY(-4px) rotate(5deg)}
+.kind .left{transform:translateY(-5px) rotate(-13deg)}.kind .right{transform:translateY(-5px) rotate(13deg)}
 .call .kind .smile{opacity:calc(1 - var(--m,0)*3)}.call .kind .mouth{opacity:calc(var(--m,0)*3)}
 .edge{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 5rem 1.2rem rgba(150,20,10,calc(var(--p,0)*.85))}
-.self,.caller{position:absolute;right:.6rem;top:.6rem;background:var(--neel);border:2px solid var(--lime);border-radius:.4rem;font-size:.8rem;line-height:1.3;text-align:center;padding:.3rem .5rem;max-width:8rem}
-.caller{font-weight:700;font-size:1rem}
-.timer{position:absolute;left:.6rem;top:.6rem;background:#8a5a00;color:#fff;font-weight:700;font-size:.9rem;border-radius:.4rem;padding:.2rem .7rem;line-height:1.2;max-width:55%}
-.timer b{display:block;font:400 2rem/1.1 Yatra,serif;font-variant-numeric:tabular-nums}
+.self,.caller{position:absolute;right:.6rem;top:.6rem;background:var(--neel);border:2px solid var(--lime);border-radius:.4rem;font-size:min(.8rem,4vw);line-height:1.3;text-align:center;padding:.3rem .5rem;max-width:45%}
+.caller{font-weight:700;font-size:min(1rem,5vw)}
+.timer{position:absolute;left:.6rem;top:.6rem;background:#8a5a00;color:#fff;font-weight:700;font-size:min(.9rem,4vw);border-radius:.4rem;padding:.2rem .7rem;line-height:1.2;max-width:50%}
+.timer b{display:block;font:400 min(2rem,9vw)/1.1 Yatra,serif;font-variant-numeric:tabular-nums}
 .say{font-weight:700;font-size:1.3rem;line-height:1.35}
-.call .say{flex:none;padding:.6rem 1rem;min-height:4.6rem;max-height:32vh;overflow-y:auto}
-.call .opts{min-height:0}
+.call .say{padding:.6rem 1rem;min-height:min(4.6rem,13vh)}
+.call .opts{padding:.3rem .9rem}
 .call .opts button{background:var(--lime);color:var(--ink);text-align:left}
-.call .acts .red{min-height:min(4.4rem,14vh);font-size:1.35rem}
+.call .acts .red{min-height:min(4.4rem,13vh);font-size:min(1.35rem,8vw)}
 .overlay{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;display:grid;gap:.4rem}.overlay p{border-radius:.5rem;padding:.4rem .7rem;font-weight:700}
 .watching{background:var(--red);color:#fff;text-align:center}.code{background:var(--paper);color:var(--ink);font-size:.95rem;line-height:1.3}.code b{display:block;font:400 1.8rem/1.2 Yatra,serif;letter-spacing:.1em}
 /* chat and SMS */
@@ -108,9 +111,9 @@ p.msg.typing{font-size:.9rem;color:#5a4a36}
 .after .body{transition:opacity 1.2s}.after:not(.quiet) .body{opacity:0}
 .after.real .office{opacity:1}.after.real{background:var(--lime);color:var(--ink)}
 .cap,.moustache{transform-box:fill-box;transform-origin:center}
-.after.fallen .cap{transform:translate(78px,262px) rotate(152deg);transition:transform .75s cubic-bezier(.5,0,.9,.6)}
-/* The moustache comes unstuck on one side and hangs by the other. */
-.after.fallen .moustache{transform-origin:88% 30%;transform:rotate(-34deg) translate(0,6px);transition:transform .5s .8s cubic-bezier(.4,1.8,.5,1)}
+.after.fallen .cap{transform:translate(-92px,268px) rotate(-24deg) scale(.8);transition:transform .75s cubic-bezier(.5,0,.9,.6)}
+/* The moustache was only stuck on: it drops to his shirt. */
+.after.fallen .moustache{transform:translate(58px,128px) rotate(24deg);transition:transform .5s .8s cubic-bezier(.4,1.8,.5,1)}
 .after.fallen .mouth{opacity:0}.after.fallen .sheepish{opacity:1}
 .after.fallen .lid{transform:scaleY(.8)}.after.fallen .left{transform:translateY(-9px) rotate(-16deg)}.after.fallen .right{transform:translateY(-9px) rotate(16deg)}
 /* replay, trunk, menus */

@@ -91,15 +91,15 @@ export function puppet(id: CostumeId, view = '0 0 390 520', fit = 'xMidYMid slic
   const c = COSTUMES[id];
   const [skin, shade] = c.skin;
   const [back, front] = HAIR[c.hair];
+  // Whatever makes the costume is what drops off at the end.
+  const top = hat(c) || extra(c);
   const glasses = c.glasses
-    ? `<g fill="none" stroke="${INK}" stroke-width="5"><circle cx="163" cy="238" r="26"/><circle cx="227" cy="238" r="26"/><path d="M189 234q6-6 12 0M137 234l-22-6M253 234l22-6"/></g>`
+    ? `<g class="${top ? '' : 'cap'}" fill="none" stroke="${INK}" stroke-width="5"><circle cx="163" cy="238" r="26"/><circle cx="227" cy="238" r="26"/><path d="M189 234q6-6 12 0M137 234l-22-6M253 234l22-6"/></g>`
     : '';
   const moustache = c.moustache === 'big'
     ? `<path class="moustache" d="M195 286c-22-10-44 2-66-14 4 26 34 36 66 22 32 14 62 4 66-22-22 16-44 4-66 14Z" fill="${INK}"/>`
     : c.moustache === 'thin' ? `<path class="moustache" d="M195 288c-16-8-34-4-48 8 18-2 32 4 48-2 16 6 30 0 48 2-14-12-32-16-48-8Z" fill="${INK}"/>` : '';
   const arm = c.kind ? '' : `<g class="arm"><path d="M306 540c4-50-2-90-22-120l38-14c26 40 36 84 32 134Z" fill="${c.shirt}" stroke="#00000030" stroke-width="3"/><path d="M284 424c-10-18-14-30-12-46 2-14 40-14 46 2 4 14 6 24 6 36Z" fill="${skin}"/><path d="M279 378c-6-22-10-40-8-54 2-10 16-10 18 0l8 48Z" fill="${skin}"/><path d="M298 384v18M308 384v16" stroke="${shade}" stroke-width="3"/>${c.pins ? PIN(314, 444) : ''}</g>`;
-  // Whatever makes the costume is what drops off at the end.
-  const top = hat(c) || extra(c);
   return `<svg viewBox="${view}" preserveAspectRatio="${fit}" class="puppet${c.kind ? ' kind' : ''}" aria-hidden="true" focusable="false">${office(c)}
 <g class="body">${clothes(c)}<g class="head">${back}<path d="M165 322h60v54c-16 18-44 18-60 0Z" fill="${shade}"/>
 <g class="face"><ellipse cx="112" cy="252" rx="14" ry="22" fill="${shade}"/><ellipse cx="278" cy="252" rx="14" ry="22" fill="${shade}"/>
@@ -115,6 +115,10 @@ ${moustache}${glasses}</g>${top ? `<g class="cap">${top}</g>` : ''}</g>${arm}</g
 
 /** Head and shoulders, for the ringing screen, chats and message cards. */
 export const bust = (id: CostumeId) => puppet(id, '70 70 250 310');
+
+/** A number nobody has saved has no face yet. */
+export const NOBODY = '<svg viewBox="0 0 80 80" class="puppet" aria-hidden="true" focusable="false"><rect width="80" height="80" fill="#7d7466"/><circle cx="40" cy="31" r="15" fill="#f6ead0"/><path d="M11 80c0-42 58-42 58 0Z" fill="#f6ead0"/></svg>';
+export const face = (s: { costume: CostumeId; unsaved?: boolean }) => (s.unsaved ? NOBODY : bust(s.costume));
 
 const box = (body: string) => `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">${body}</svg>`;
 export const PROP_ART: Record<PropId, string> = {

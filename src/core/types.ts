@@ -47,6 +47,8 @@ export interface Story {
   channel: Channel;
   who: Key;
   costume: CostumeId;
+  /** A number with no saved name: no face is shown until the story is over. */
+  unsaved?: boolean;
   /** The one habit this story teaches. */
   habit: Key;
   /** For genuine callers: how one could tell. */

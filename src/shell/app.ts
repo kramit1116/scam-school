@@ -7,7 +7,10 @@ import { hush, speak, voiceFor } from './speech.ts';
 
 const store = (() => { try { return window.localStorage; } catch { return undefined; } })();
 // `?speed=20` shortens every wait, so the browser tests can walk every path.
-const speed = Math.max(1, Number(new URLSearchParams(location.search).get('speed')) || 1);
+const query = new URLSearchParams(location.search);
+const speed = Math.max(1, Number(query.get('speed')) || 1);
+/** `?hold` stops calls moving on by themselves, so a test can take its time over every choice. */
+export const hold = query.has('hold');
 
 export const app = {
   progress: load(store) as Progress,

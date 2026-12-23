@@ -62,6 +62,7 @@ describe('judgement, not fear', () => {
     const [a, b] = ['newnumber', 'meenunew'].map((id) => stories.find((s) => s.id === id)!);
     expect(a!.nodes.start).toEqual(b!.nodes.start);
     expect(a!.who).toBe(b!.who);
+    expect([a!.unsaved, b!.unsaved]).toEqual([true, true]);
   });
 });
 

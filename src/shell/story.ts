@@ -2,9 +2,9 @@
 import { begin, nodeOf, step, type State } from '../core/engine.ts';
 import type { Line, Screen, Story } from '../core/types.ts';
 import { S, type Key } from '../strings.ts';
-import { alive, app, focus, later, quiet, show, sound, t } from './app.ts';
+import { alive, app, focus, hold, later, quiet, show, sound, t } from './app.ts';
 import { art, button, h } from './dom.ts';
-import { bust, puppet } from './puppet.ts';
+import { bust, face, puppet } from './puppet.ts';
 import { speak, syllables, voiceFor } from './speech.ts';
 
 export interface Hooks {
@@ -50,7 +50,7 @@ export function playStory(story: Story, hooks: Hooks) {
       { mood: 'night', stop: hooks.stop },
       h('div', { class: 'page ring' },
         h('p', {}, t(label)),
-        art(bust(story.costume), `bust${story.kind === 'scam' && loud() ? ' shake' : ''}`),
+        art(face(story), `bust${story.kind === 'scam' && loud() ? ' shake' : ''}`),
         h('h1', {}, t(story.who)),
         h('div', { class: 'row' },
           button(t(declineLabel), decline, 'red', 'no'),
@@ -79,8 +79,9 @@ export function playStory(story: Story, hooks: Hooks) {
           video ? h('p', { class: 'self' }, t('you')) : h('p', { class: 'caller' }, t(story.who)),
           h('p', { class: 'timer', hidden: true }, t('timer'), h('b', {})),
           h('div', { class: 'overlay' })),
-        h('p', { class: 'say', 'aria-live': 'assertive' }),
-        h('div', { class: 'acts' }, h('div', { class: 'opts' }), button(t('hangup'), leave, 'red', 'off'))),
+        // Words and replies scroll together when text is very large; the red button never moves.
+        h('div', { class: 'middle' }, h('p', { class: 'say', 'aria-live': 'assertive' }), h('div', { class: 'opts' })),
+        h('div', { class: 'acts' }, button(t('hangup'), leave, 'red', 'off'))),
     );
     if (!beating) beat();
     focus('#off');
@@ -103,7 +104,7 @@ export function playStory(story: Story, hooks: Hooks) {
       if (left === null || left <= 0) return;
       left -= 1;
       drawClock();
-      if (left === 0 && !zeroDone) {
+      if (left === 0 && !zeroDone && !hold) {
         zeroDone = true;
         left = null;
         state = step(story, state, { type: 'zero' });
@@ -128,8 +129,8 @@ export function playStory(story: Story, hooks: Hooks) {
       { mood: 'calm', fixed: true, stop: hooks.stop },
       h('div', { class: `chat${sms ? ' sms' : ''}` },
         h('header', {},
-          art(bust(story.costume), 'avatar'),
-          h('div', {}, h('h1', {}, t(story.who)), story.costume === 'stranger' || story.id === 'meenunew' ? h('p', {}, t('unknownNo')) : false)),
+          art(face(story), 'avatar'),
+          h('div', {}, h('h1', {}, t(story.who)), story.unsaved ? h('p', {}, t('unknownNo')) : false)),
         log,
         h('div', { class: 'acts' }, h('div', { class: 'opts' }), button(t(sms ? 'closeMsg' : 'closeChat'), leave, 'plain', 'off'))),
     );
@@ -146,8 +147,10 @@ export function playStory(story: Story, hooks: Hooks) {
         h('h1', {}, t('paySending')),
         h('p', { class: 'amount' }, `₹${amount.toLocaleString('en-IN')}`),
         h('p', {}, `${t('payTo')}: ${story.id === 'scan' ? t('payNameBhola') : t(story.who)}`),
-        h('div', { class: 'opts push' })),
+        h('div', { class: 'opts push' }),
+        button(t('closePage'), leave, 'plain', 'off')),
     );
+    focus('#off');
   }
 
   function pageView() {
@@ -181,13 +184,14 @@ export function playStory(story: Story, hooks: Hooks) {
           state = step(story, state, { type: 'choose', i });
           if (state.over) finish();
           else enter();
-        }, pay ? 'pay-go' : '');
+        }, pay ? 'pay-go' : view === 'pay' ? 'plain' : '');
       }),
     );
-    box.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
+    // On a small screen with large text, bring the first reply into view and leave his words above it.
+    box.firstElementChild?.scrollIntoView?.({ block: 'nearest' });
     if (view === 'chat') log.scrollTop = log.scrollHeight;
     // Only calls push on by themselves; a chat or a page waits as long as you like.
-    if (view === 'call') {
+    if (view === 'call' && !hold) {
       const wait = node.idle ? (node.choices.length ? (loud() ? 9000 : 15000) : 2500) : 30000;
       cancelIdle = later(() => {
         if (mine !== turn) return;
@@ -257,7 +261,10 @@ export function playStory(story: Story, hooks: Hooks) {
         return;
       }
       const say = document.querySelector<HTMLElement>('.say');
-      if (say) say.textContent = text;
+      if (say) {
+        say.textContent = text;
+        say.scrollIntoView?.({ block: 'nearest' });
+      }
       document.querySelector<HTMLElement>('.call')?.style.setProperty('--p', String(power));
       if (line.timer) startClock(zeroDone ? 60 : 20);
       drawClock();

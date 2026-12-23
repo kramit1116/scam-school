@@ -61,7 +61,7 @@ const newOpening = {
 };
 
 const fakeNumber: Story = {
-  id: 'newnumber', kind: 'scam', channel: 'chat', who: 'nNewNo', costume: 'stranger', habit: 'hNumber',
+  id: 'newnumber', kind: 'scam', channel: 'chat', who: 'nNewNo', costume: 'stranger', unsaved: true, habit: 'hNumber',
   nodes: {
     start: {
       ...newOpening,
@@ -83,7 +83,7 @@ const fakeNumber: Story = {
 };
 
 const realNumber: Story = {
-  id: 'meenunew', kind: 'genuine', channel: 'chat', who: 'nNewNo', costume: 'meenu', habit: 'hNumber',
+  id: 'meenunew', kind: 'genuine', channel: 'chat', who: 'nNewNo', costume: 'meenu', unsaved: true, habit: 'hNumber',
   signs: ['gNoFee', 'gNoHurry', 'gNoSecret', 'gCallBack'],
   nodes: {
     start: {

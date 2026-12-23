@@ -7,7 +7,7 @@ import { say, type Key, type Lang } from '../strings.ts';
 import { alive, app, focus, later, quiet, show, sound, t, toast } from './app.ts';
 import { art, button, h } from './dom.ts';
 import { ending, TRICK_TEXT } from './ending.ts';
-import { bust, PROP_ART } from './puppet.ts';
+import { bust, face, PROP_ART } from './puppet.ts';
 import { voiceFor } from './speech.ts';
 import { playStory } from './story.ts';
 
@@ -122,7 +122,7 @@ export function home() {
     sound()?.pop();
     slot.replaceChildren(
       h('section', { class: 'notice' },
-        art(bust(story.costume), 'avatar'),
+        art(face(story), 'avatar'),
         h('h2', {}, t(NOTICE[story.channel])),
         h('p', {}, t(story.who)),
         h('div', { class: 'row' },
@@ -161,7 +161,7 @@ function library() {
       h('h1', {}, t('again2')),
       h('ul', { class: 'menu' }, ...met.map((s) =>
         h('li', {}, h('button', { type: 'button', class: 'tile who', id: `s-${s.id}`, onclick: () => (s.id === 'meenu' ? warmUp() : play(s)) },
-          art(bust(s.costume), 'avatar'), h('span', {}, t(s.who)))))),
+          art(face(s), 'avatar'), h('span', {}, t(s.who)))))),
       backBar()),
   );
   focus('#back');
@@ -210,7 +210,7 @@ function realHelp() {
     }, 'real', id);
     return b;
   };
-  const source = (href: string) => h('a', { class: 'source', href, rel: 'noopener noreferrer', target: '_blank' }, t('source'));
+  const source = (href: string, about: string) => h('a', { class: 'source', href, rel: 'noopener noreferrer', target: '_blank' }, `${t('source')}: ${about}`);
   show(
     { mood: 'real', read: true },
     page(
@@ -219,9 +219,9 @@ function realHelp() {
       twice('call1930', 'call1930Sure', 'tel:1930', 'call'),
       twice('openPortal', 'openPortalSure', 'https://cybercrime.gov.in', 'portal'),
       h('p', {}, t('bankToo')),
-      source(SOURCES.helpline),
+      source(SOURCES.helpline, '1930'),
       h('p', {}, t('note1600')),
-      source(SOURCES.numbers),
+      source(SOURCES.numbers, '1600'),
       backBar()),
   );
   focus('#back');
