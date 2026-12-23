@@ -30,7 +30,7 @@ export function ending(story: Story, state: State, next: Next) {
   const words = h('div', { class: 'words', role: 'status' });
   const called = story.channel === 'video' || story.channel === 'call';
   show(
-    { mood: real ? 'calm' : 'dark', read: true },
+    { mood: real ? 'calm' : 'dark', read: true, back: next.home },
     h('div', { class: `after${real ? ' real' : ''}` }, !real && called && h('p', { class: 'cut' }, t('callEnded')), stage, words),
   );
   const box = document.querySelector<HTMLElement>('.after')!;
@@ -75,7 +75,7 @@ export function replay(story: Story, state: State, next: Next) {
           h('p', {}, t(tell)));
       });
   show(
-    { read: true },
+    { read: true, back: next.home },
     h('div', { class: 'page' },
       h('h1', {}, t(real ? 'signsTitle' : 'tricksTitle')),
       ...items,

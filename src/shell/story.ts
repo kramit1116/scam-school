@@ -2,17 +2,21 @@
 import { begin, nodeOf, step, type State } from '../core/engine.ts';
 import type { Line, Screen, Story } from '../core/types.ts';
 import { S, type Key } from '../strings.ts';
-import { alive, app, focus, hold, later, quiet, show, sound, t } from './app.ts';
+import { alive, app, focus, hold, later, onReading, onResume, quiet, show, sound, t, voice as phoneVoice } from './app.ts';
 import { art, button, h } from './dom.ts';
 import { bust, face, puppet } from './puppet.ts';
-import { speak, syllables, voiceFor } from './speech.ts';
+import { speak, syllables } from './speech.ts';
 
 export interface Hooks {
   done: (state: State) => void;
   stop: () => void;
+  /** Where Back goes from the first ring, when that is not the same as hanging up. */
+  back?: () => void;
 }
 
-type View = 'ring' | 'call' | 'chat' | 'pay' | 'page';
+type View = 'ring' | 'call' | 'chat' | 'pay' | 'page' | 'bill';
+/** How many times a call rings before the caller gives up. */
+const RINGS = 6;
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const spoken = (label: string) => label.startsWith('“');
@@ -26,6 +30,7 @@ export function playStory(story: Story, hooks: Hooks) {
   let zeroDone = false;
   let beating = false;
   let cancelIdle = () => {};
+  let cancelNext = () => {};
   const loud = () => !app.progress.gentle;
   const voice = story.channel === 'video' || story.channel === 'call';
   const textual: View = 'chat';
@@ -35,6 +40,7 @@ export function playStory(story: Story, hooks: Hooks) {
     screen === 'ringing' ? 'ring'
     : screen === 'pay' ? 'pay'
     : screen === 'page' ? 'page'
+    : screen === 'bill' ? 'bill'
     : screen === 'call' || screen === 'share' || voice ? 'call'
     : textual;
 
@@ -44,10 +50,15 @@ export function playStory(story: Story, hooks: Hooks) {
     finish();
   };
 
-  function ringing(answer: () => void, decline: () => void, declineLabel: Key, label: Key) {
+  const unanswered = () => {
+    state = step(story, state, { type: 'unanswered' });
+    finish();
+  };
+
+  function ringing(answer: () => void, decline: () => void, declineLabel: Key, label: Key, back = decline) {
     view = 'ring';
     show(
-      { mood: 'night', stop: hooks.stop },
+      { mood: 'night', fixed: true, stop: hooks.stop, read: true, back },
       h('div', { class: 'page ring' },
         h('p', {}, t(label)),
         art(face(story), `bust${story.kind === 'scam' && loud() ? ' shake' : ''}`),
@@ -57,8 +68,11 @@ export function playStory(story: Story, hooks: Hooks) {
           button(t('answer'), answer, 'green', 'yes'))),
     );
     const live = alive();
+    let rings = 0;
     const again = () => {
       if (!live() || view !== 'ring') return;
+      // Doing nothing is an answer too.
+      if (rings++ >= RINGS && !hold) return unanswered();
       sound()?.ring();
       if (loud()) navigator.vibrate?.([500, 600]);
       later(again, 2900);
@@ -71,13 +85,13 @@ export function playStory(story: Story, hooks: Hooks) {
     view = 'call';
     const video = story.channel === 'video';
     show(
-      { mood: 'dark', fixed: true, stop: hooks.stop },
+      { mood: 'dark', fixed: true, stop: hooks.stop, read: true, back: leave },
       h('div', { class: 'call' },
-        h('h1', { class: 'sr' }, t(story.who)),
+        h('h1', { class: 'sr' }, t(story.onCall ?? story.who)),
         h('div', { class: 'video' },
           art(puppet(story.costume), 'face'),
           h('div', { class: 'edge' }),
-          video ? h('p', { class: 'self' }, t('you')) : h('p', { class: 'caller' }, t(story.who)),
+          video ? h('p', { class: 'self' }, t('you')) : h('p', { class: 'caller' }, t(story.onCall ?? story.who)),
           h('p', { class: 'timer', hidden: true }, t('timer'), h('b', {})),
           h('div', { class: 'overlay' })),
         // Words and replies scroll together when text is very large; the red button never moves.
@@ -127,7 +141,7 @@ export function playStory(story: Story, hooks: Hooks) {
     view = 'chat';
     const sms = story.channel === 'sms';
     show(
-      { mood: 'calm', stop: hooks.stop },
+      { mood: 'calm', stop: hooks.stop, read: true, back: leave },
       h('div', { class: `chat${sms ? ' sms' : ''}` },
         h('header', {},
           art(face(story), 'avatar'),
@@ -140,8 +154,15 @@ export function playStory(story: Story, hooks: Hooks) {
 
   function payView(amount: number) {
     view = 'pay';
+    // Back is "go back" where the pay screen offers it, and closing it otherwise.
+    const retreat = () => {
+      const i = nodeOf(story, state).choices.findIndex((c) => c.k === 'back');
+      if (i < 0) return leave();
+      state = step(story, state, { type: 'choose', i });
+      enter();
+    };
     show(
-      { mood: 'calm', stop: hooks.stop },
+      { mood: 'calm', stop: hooks.stop, read: true, back: retreat },
       h('div', { class: 'page pay' },
         h('p', { class: 'tag' }, t('payTitle')),
         h('h1', {}, t('paySending')),
@@ -156,11 +177,28 @@ export function playStory(story: Story, hooks: Hooks) {
   function pageView() {
     view = 'page';
     show(
-      { mood: 'calm', stop: hooks.stop },
+      { mood: 'calm', stop: hooks.stop, read: true, back: leave },
       h('div', { class: 'page web' },
         h('h1', { class: 'url' }, t('pageName')),
         h('div', { class: 'parcel', 'aria-hidden': 'true' }),
         h('p', { class: 'say', 'aria-live': 'assertive' }),
+        h('div', { class: 'opts push' }),
+        button(t('closePage'), leave, 'plain', 'off')),
+    );
+    focus('#off');
+  }
+
+  /** Their own bill, on their own paper: nobody rings, nobody shouts. */
+  function billView() {
+    view = 'bill';
+    show(
+      { mood: 'calm', stop: hooks.stop, read: true, back: leave },
+      h('div', { class: 'page bill' },
+        h('h1', {}, t('billTitle')),
+        h('div', { class: 'paper' },
+          h('p', {}, t('billDue')),
+          h('p', { class: 'amount' }, '₹0'),
+          h('p', { class: 'say', 'aria-live': 'assertive' })),
         h('div', { class: 'opts push' }),
         button(t('closePage'), leave, 'plain', 'off')),
     );
@@ -190,21 +228,26 @@ export function playStory(story: Story, hooks: Hooks) {
     // On a small screen with large text, bring the first reply into view and leave his words above it.
     box.firstElementChild?.scrollIntoView?.({ block: 'nearest' });
     // Only calls push on by themselves; a chat or a page waits as long as you like.
-    if (view === 'call' && !hold) {
-      const wait = node.idle ? (node.choices.length ? (loud() ? 9000 : 15000) : 2500) : 30000;
-      cancelIdle = later(() => {
-        if (mine !== turn) return;
-        state = step(story, state, { type: 'idle' });
-        if (state.over) finish();
-        else enter();
-      }, wait);
-    }
+    if (view === 'call') armIdle(mine);
+  }
+
+  function armIdle(mine: number) {
+    cancelIdle();
+    if (hold) return;
+    const node = nodeOf(story, state);
+    const wait = node.idle ? (node.choices.length ? (loud() ? 9000 : 15000) : 2500) : 30000;
+    cancelIdle = later(() => {
+      if (mine !== turn) return;
+      state = step(story, state, { type: 'idle' });
+      if (state.over) finish();
+      else enter();
+    }, wait);
   }
 
   /** Says one line and moves the mouth. Returns how long it takes, in ms. */
   function voiceLine(line: Line, text: string): number {
     const n = syllables(text, app.lang);
-    const device = !!voiceFor(app.lang);
+    const device = !!phoneVoice();
     const p = line.power ?? 0;
     let secs = n * 0.19;
     if (story.kind === 'scam' && !line.note) {
@@ -237,10 +280,14 @@ export function playStory(story: Story, hooks: Hooks) {
   function playLines(mine: number) {
     const node = nodeOf(story, state);
     let i = 0;
+    let saying: { line: Line; text: string } | undefined;
     const next = () => {
       if (mine !== turn) return;
       const line = node.lines[i++];
-      if (!line) return choices(mine);
+      if (!line) {
+        saying = undefined;
+        return choices(mine);
+      }
       const text = S[line.k][app.lang];
       state = step(story, state, { type: 'heard', line });
       power = loud() ? (line.power ?? 0) : 0;
@@ -266,16 +313,35 @@ export function playStory(story: Story, hooks: Hooks) {
         say.scrollIntoView?.({ block: 'nearest' });
       }
       document.querySelector<HTMLElement>('.call')?.style.setProperty('--p', String(power));
+      // The minute he offers after the clock has run out.
+      if (state.at === 'zero') zeroDone = true;
       if (line.timer) startClock(zeroDone ? 60 : 20);
       drawClock();
-      later(next, view === 'call' ? voiceLine(line, text) : 1200 + text.length * 40);
+      saying = { line, text };
+      cancelNext = later(next, view === 'call' ? voiceLine(line, text) : 1200 + text.length * 40);
     };
+    if (view === 'call') {
+      // A call that was cut off by a pause says its line again; reading the screen holds it.
+      onResume(() => {
+        if (mine !== turn || !saying) return;
+        cancelNext();
+        cancelNext = later(next, voiceLine(saying.line, saying.text));
+      });
+      onReading((now) => {
+        cancelNext();
+        cancelIdle();
+        if (now || mine !== turn) return;
+        if (saying) cancelNext = later(next, 400);
+        else armIdle(mine);
+      });
+    }
     next();
   }
 
   /** Arrives at the node the state points to. */
   function enter() {
     cancelIdle();
+    cancelNext();
     const mine = ++turn;
     const node = nodeOf(story, state);
     const want = viewFor(node.screen);
@@ -289,10 +355,11 @@ export function playStory(story: Story, hooks: Hooks) {
       };
       return ringing(pick(0), pick(1), 'letRing', 'voiceCall');
     }
-    if (want !== view || want === 'pay' || want === 'page') {
+    if (want !== view || want === 'pay' || want === 'page' || want === 'bill') {
       if (want === 'call') callView();
       else if (want === 'chat') chatView();
       else if (want === 'pay') payView(node.choices.find((c) => c.pay)?.pay ?? 0);
+      else if (want === 'bill') billView();
       else pageView();
     }
     document.querySelector('.opts')?.replaceChildren();
@@ -308,6 +375,13 @@ export function playStory(story: Story, hooks: Hooks) {
       h('p', { class: 'watching' }, t('sharingOn')),
       h('p', { class: 'code' }, t('codeSms'), h('b', {}, '4 8 1 9'), t('codeWarn')),
     );
+    // With very large text the code is taller than the picture: then the picture grows to hold it.
+    const video = box.parentElement!;
+    const fit = new ResizeObserver(() => {
+      if (!video.isConnected) return fit.disconnect();
+      if (box.offsetHeight + 8 > video.clientHeight) video.classList.add('tall');
+    });
+    fit.observe(video);
   }
 
   quiet();
@@ -317,6 +391,7 @@ export function playStory(story: Story, hooks: Hooks) {
       leave,
       'hangup',
       story.channel === 'video' ? 'videoCall' : 'voiceCall',
+      hooks.back ?? leave,
     );
   } else enter();
 }

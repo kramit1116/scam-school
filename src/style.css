@@ -11,7 +11,7 @@ html{font-size:112.5%}
 body{font:400 1.1rem/1.5 Mukta,system-ui,sans-serif;color:var(--ink);background:var(--neel)}
 #phone{position:relative;max-width:26rem;min-height:100vh;min-height:100dvh;margin:auto;background:var(--lime);display:flex;flex-direction:column}
 body.night #phone{background:var(--neel)}body.dark #phone{background:var(--ink)}body.real #phone{background:var(--real)}
-@media(min-width:600px){body{padding:2rem 0;min-height:100vh}#phone{min-height:min(50rem,calc(100vh - 4rem));border:14px solid var(--ink);border-radius:2.4rem;overflow:hidden}}
+@media(min-width:600px) and (min-height:501px){body{padding:2rem 0;min-height:100vh}#phone{min-height:min(50rem,calc(100vh - 4rem));border:14px solid var(--ink);border-radius:2.4rem;overflow:hidden}}
 #strip{background:var(--brass);border-bottom:4px double var(--geru);display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.25rem .5rem .25rem .8rem;position:relative;z-index:5}
 #strip p{font-weight:700;font-size:min(.82rem,5vw);line-height:1.2;flex:1}
 #strip .chip{font-size:min(.9rem,5vw);min-height:48px;min-width:48px;padding:.2rem .6rem;flex:none;background:var(--paper);color:var(--ink);border:2px solid var(--ink)}
@@ -35,15 +35,16 @@ button.plain{background:none;color:var(--neel);border-color:var(--neel)}
 .bust svg,.avatar svg{width:100%;height:100%;display:block}
 .welcome{align-items:center;text-align:center}.welcome .bust{width:min(13rem,60vw);aspect-ratio:1;border:6px solid var(--brass);margin-top:1rem}.welcome h1{font-size:min(3rem,15vw)}.welcome .opts{width:100%}.welcome .opts button{min-height:4.2rem;font-size:1.4rem}
 /* ringing */
-.ring{color:var(--lime);align-items:center;text-align:center;justify-content:center}
+.ring{color:var(--lime);align-items:center;text-align:center;justify-content:safe center;min-height:0;overflow-y:auto;gap:min(1rem,2vh);padding-block:min(1.2rem,2vh)}
+.ring>*{flex:none}
 .ring h1{color:var(--lime);font-size:min(2.4rem,11vw)}
-.ring .row{display:flex;flex-wrap:wrap;gap:1rem;width:100%;margin-top:auto}.ring .row button{flex:1 1 7rem;min-height:4.6rem}
-.ring .bust{flex:none;width:min(12rem,55vw,32vh);aspect-ratio:1;border:6px solid var(--brass)}
+.ring .row{display:flex;flex-wrap:wrap;gap:.8rem;width:100%;margin-top:auto}.ring .row button{flex:1 1 7rem;min-height:min(4.6rem,13vh);font-size:min(1.15rem,7vw)}
+.ring>.bust{flex:0 1 min(12rem,55vw,32vh);min-height:0;aspect-ratio:1;border:6px solid var(--brass)}
 .ring .bust.shake{animation:shake .15s infinite alternate}
 @keyframes shake{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 /* One screen tall: the story's replies scroll, the red button never leaves. */
 body.fixed #phone{height:100vh;height:100dvh;min-height:0}
-@media(min-width:600px){body.fixed #phone{height:min(50rem,calc(100vh - 4rem))}}
+@media(min-width:600px) and (min-height:501px){body.fixed #phone{height:min(50rem,calc(100vh - 4rem))}}
 .call,.chat{flex:1;display:flex;flex-direction:column;min-height:0}
 .acts{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:.5rem;padding:0 .9rem .9rem}
 .acts>button{flex:none}
@@ -78,8 +79,10 @@ body.fixed #phone{height:100vh;height:100dvh;min-height:0}
 .call .opts{padding:.3rem .9rem}
 .call .opts button{background:var(--lime);color:var(--ink);text-align:left}
 .call .acts .red{min-height:min(4.4rem,13vh);font-size:min(1.35rem,8vw)}
-.overlay{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;display:grid;gap:.4rem}.overlay p{border-radius:.5rem;padding:.4rem .7rem;font-weight:700}
-.watching{background:var(--red);color:#fff;text-align:center}.code{background:var(--paper);color:var(--ink);font-size:.95rem;line-height:1.3}.code b{display:block;font:400 1.8rem/1.2 Yatra,serif;letter-spacing:.1em}
+.overlay{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;display:grid;gap:.4rem}.overlay p{border-radius:.5rem;padding:.4rem .7rem;font-weight:700;font-size:min(1.1rem,6vw);line-height:1.3}
+.watching{background:var(--red);color:#fff;text-align:center}.overlay .code{background:var(--paper);color:var(--ink);font-size:min(.95rem,5vw)}.code b{display:block;font:400 min(1.8rem,10vw)/1.2 Yatra,serif;letter-spacing:.1em}
+.video.tall{flex:0 0 auto!important;max-height:60%;overflow-y:auto}.video.tall .overlay{position:relative;left:auto;right:auto;bottom:auto;padding:.4rem .6rem}
+.video.tall .caller,.video.tall .timer{display:none}
 /* chat and SMS */
 .chat header{display:flex;gap:.7rem;align-items:center;padding:.6rem .9rem;background:var(--neel);color:var(--lime)}
 .chat header h1{color:var(--lime);font-size:min(1.3rem,8vw)}.chat header p{font-size:min(.85rem,5vw)}
@@ -100,6 +103,7 @@ p.msg.typing{font-size:.9rem;color:#5a4a36}
 .amount{font:400 min(3.4rem,16vw)/1.2 Yatra,serif;text-align:center}
 .parcel{height:7rem;width:9rem;align-self:center;background:#b48a4c;border:4px solid var(--ink);border-radius:.3rem;position:relative;flex:none}
 .parcel::before,.parcel::after{content:'';position:absolute;background:var(--geru)}.parcel::before{left:42%;width:16%;top:0;bottom:0}.parcel::after{top:42%;height:16%;left:0;right:0}
+.bill .paper{background:var(--paper);border:2px solid var(--ink);border-top:.9rem solid var(--neel);border-radius:.4rem;padding:1rem;text-align:center;display:grid;gap:.5rem}
 /* after */
 .after{background:var(--ink);color:#fff;flex:1;display:flex;flex-direction:column;position:relative;transition:background 1.6s,color 1.6s}
 .after .video{flex:0 0 min(18rem,40vh)}
@@ -117,6 +121,22 @@ p.msg.typing{font-size:.9rem;color:#5a4a36}
 .after.fallen .moustache{transform:translate(58px,128px) rotate(24deg);transition:transform .5s .8s cubic-bezier(.4,1.8,.5,1)}
 .after.fallen .mouth{opacity:0}.after.fallen .sheepish{opacity:1}
 .after.fallen .lid{transform:scaleY(.8)}.after.fallen .left{transform:translateY(-9px) rotate(-16deg)}.after.fallen .right{transform:translateY(-9px) rotate(16deg)}
+.paused{position:absolute;inset:0;z-index:20;background:var(--lime);color:var(--ink);display:flex;flex-direction:column;justify-content:safe center;gap:1rem;padding:1.4rem;text-align:center;overflow-y:auto}
+/* A phone held sideways: the face beside the words, and the buttons beside the face. */
+@media(orientation:landscape) and (max-height:500px){
+#phone{max-width:none}
+.ring{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:safe center;justify-items:center;align-items:center;column-gap:1.2rem;row-gap:.4rem}
+.ring>.bust{grid-row:1/span 2;width:min(10rem,32vh);height:auto}
+.ring p{font-size:min(1.1rem,6vh);align-self:end}.ring h1{font-size:min(2.2rem,11vh);line-height:1.25;align-self:start}
+.ring .row{grid-column:1/-1;margin-top:0;flex-wrap:nowrap}.ring .row button{min-height:max(48px,13vh)}
+.call{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr) auto}
+.call .video{grid-area:1/1/3/2;min-height:0}
+.call .middle{grid-area:1/2}
+.call .acts{grid-area:2/2;padding-bottom:.5rem}
+.call .say{min-height:0;padding:.3rem .9rem;font-size:1.15rem}
+.call .acts .red{min-height:48px}
+.video.tall{grid-area:1/1/3/2}
+}
 /* replay, trunk, menus */
 .trick{display:grid;grid-template-columns:min(3.6rem,15vw) minmax(0,1fr);gap:.2rem .9rem;align-items:center;padding:.9rem 0;border-top:2px dashed var(--geru);align-content:start}
 .trick p{grid-column:1/-1}.trick h2{font-size:min(1.4rem,8vw)}.trick .prop svg{width:100%}

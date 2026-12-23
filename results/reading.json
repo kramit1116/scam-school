@@ -1,8 +1,8 @@
 {
   "measure": "words per sentence, over every string on screen",
   "hi": {
-    "sentences": 310,
-    "average": 4.16,
+    "sentences": 315,
+    "average": 4.17,
     "longest": {
       "key": "introLead",
       "text": "इस पर ठग फ़ोन करेंगे, ताकि असली ठग से आप न डरें",
@@ -10,7 +10,7 @@
     }
   },
   "en": {
-    "sentences": 309,
+    "sentences": 314,
     "average": 4.15,
     "longest": {
       "key": "hEarn",

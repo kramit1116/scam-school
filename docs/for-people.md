@@ -35,6 +35,9 @@ The Hindi was written to be spoken, by a machine. Read `src/strings.ts` aloud on
 | `card`, `cardTitle` | याद का पर्चा, ठगी से बचने का पर्चा | is "पर्चा" the household word? |
 | `trunk` | संदूक | or "पेटी"? |
 | `tKey` | ताकि वह “आपके लिए” सब करे… | clear? |
+| `goOn`, `paused` | आगे चलें, खेल रुका हुआ है | natural? |
+| `cRingBank` | मैं खुद बैंक से पूछ लूँ | |
+| `cIgnore` | अभी कुछ न करें | |
 | `voiceHelp` | …"Text-to-speech" में हिंदी जोड़ें | do the phone's Hindi settings use another name? |
 | `eWaited` | आपने कुछ नहीं किया, और कुछ नहीं हुआ। | does it sound like praise? |
 | `b1`, `b3` | आपके बैंक से बोल रही हूँ / नहीं पूछूँगी | the bank caller is a woman; right? |

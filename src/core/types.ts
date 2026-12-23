@@ -2,7 +2,7 @@ import type { Key } from '../strings.ts';
 
 export type PropId = 'cap' | 'clock' | 'lock' | 'sweet' | 'key';
 export type Channel = 'video' | 'call' | 'chat' | 'group' | 'sms';
-export type Screen = 'call' | 'pay' | 'page' | 'share' | 'ringing';
+export type Screen = 'call' | 'pay' | 'page' | 'share' | 'ringing' | 'bill';
 export type CostumeId =
   | 'meenu' | 'kadak' | 'mohan' | 'stranger' | 'buyer' | 'courier' | 'lineman'
   | 'bank' | 'ria' | 'guru' | 'happy1' | 'happy2' | 'helper';
@@ -46,6 +46,8 @@ export interface Story {
   kind: 'scam' | 'genuine';
   channel: Channel;
   who: Key;
+  /** The name on the call itself, when a message brought you there under another one. */
+  onCall?: Key;
   costume: CostumeId;
   /** A number with no saved name: no face is shown until the story is over. */
   unsaved?: boolean;

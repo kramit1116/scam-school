@@ -38,25 +38,109 @@ export function sound(): Sound | undefined {
   return made;
 }
 
+/** The phone's voice, unless they told us they cannot hear it. */
+export const voice = () => (app.progress.voice ? voiceFor(app.lang) : undefined);
+
+interface Timer { fn: () => void; left: number; since: number; id: number }
 let generation = 0;
-let timers: number[] = [];
-/** A timer that dies with the screen that set it. */
+const timers = new Set<Timer>();
+let paused = false;
+
+function arm(timer: Timer) {
+  timer.since = performance.now();
+  timer.id = window.setTimeout(() => {
+    timers.delete(timer);
+    timer.fn();
+  }, timer.left);
+}
+/** A timer that dies with the screen that set it, and waits while the app is out of sight. */
 export function later(fn: () => void, ms: number): () => void {
-  const mine = generation;
-  const id = window.setTimeout(() => mine === generation && fn(), ms / speed);
-  timers.push(id);
-  return () => clearTimeout(id);
+  const timer: Timer = { fn, left: ms / speed, since: 0, id: 0 };
+  timers.add(timer);
+  if (!paused) arm(timer);
+  return () => {
+    clearTimeout(timer.id);
+    timers.delete(timer);
+  };
 }
 export const alive = () => { const mine = generation; return () => mine === generation; };
 
 export function quiet() {
   generation++;
-  timers.forEach(clearTimeout);
-  timers = [];
+  timers.forEach((timer) => clearTimeout(timer.id));
+  timers.clear();
+  paused = false;
+  resumed = undefined;
+  reading = undefined;
+  document.querySelector('.paused')?.remove();
   hush();
   navigator.vibrate?.(0);
   made?.cut();
 }
+
+let resumed: (() => void) | undefined;
+/** What the running screen must do again after a pause, such as say the line that was cut off. */
+export const onResume = (fn: () => void) => { resumed = fn; };
+
+/** Out of sight: no voice, no heart, no buzzing, and the clock stands still. */
+function pause() {
+  if (paused) return;
+  paused = true;
+  const now = performance.now();
+  timers.forEach((timer) => {
+    clearTimeout(timer.id);
+    if (timer.since) timer.left = Math.max(0, timer.left - (now - timer.since));
+    timer.since = 0;
+  });
+  hush();
+  navigator.vibrate?.(0);
+  made?.cut();
+}
+function resume() {
+  if (!paused) return;
+  paused = false;
+  if (ctx?.state === 'suspended') void ctx.resume();
+  timers.forEach(arm);
+  resumed?.();
+}
+/** A story waits for a tap before it goes on. The calm pages just carry on. */
+function back() {
+  if (!paused) return;
+  if (!stopStory) return resume();
+  if (document.querySelector('.paused')) return;
+  const stop = stopStory;
+  const cover = h('div', { class: 'paused', role: 'alertdialog', 'aria-labelledby': 'paused-title' },
+    h('h2', { id: 'paused-title' }, t('paused')),
+    button(t('goOn'), () => { cover.remove(); under.forEach((el) => el.removeAttribute('inert')); resume(); }, 'green', 'go-on'),
+    button(t('stop'), stop, 'plain', 'stop-paused'));
+  const under = [document.getElementById('strip')!, document.getElementById('screen')!];
+  under.forEach((el) => el.setAttribute('inert', ''));
+  document.getElementById('phone')!.append(cover);
+  cover.querySelector<HTMLElement>('#go-on')!.focus();
+}
+const look = () => (document.hidden ? pause() : back());
+document.addEventListener('visibilitychange', look);
+window.addEventListener('pagehide', pause);
+window.addEventListener('pageshow', () => { if (!document.hidden) back(); });
+
+// The phone's own Back button. While there is somewhere to go back to, one extra history entry is
+// held, so that Back comes to us instead of leaving the app.
+let goBack: (() => void) | undefined;
+let stopStory: (() => void) | undefined;
+let ours = false;
+const deep = () => (history.state as { deep?: boolean } | null)?.deep === true;
+function guard() {
+  if (goBack && !deep()) history.pushState({ deep: true }, '');
+  else if (!goBack && deep() && !ours) {
+    ours = true;
+    history.back();
+  }
+}
+window.addEventListener('popstate', () => {
+  if (ours) ours = false;
+  else goBack?.();
+  guard();
+});
 
 export interface Frame {
   /** 'calm' is limewashed wall, 'dark' is a call. */
@@ -67,35 +151,60 @@ export interface Frame {
   stop?: () => void;
   /** Offer to read the page aloud. */
   read?: boolean;
+  /** Where the phone's Back button goes. Without it, Back leaves the app. */
+  back?: () => void;
 }
 
 export function show(frame: Frame, ...children: (Node | string | false | undefined)[]): HTMLElement {
   const screen = document.getElementById('screen')!;
   const strip = document.getElementById('strip')!;
+  stopStory = frame.stop;
+  goBack = frame.back;
+  document.querySelector('.paused')?.remove();
+  strip.removeAttribute('inert');
+  screen.removeAttribute('inert');
+  guard();
   document.body.className = `${frame.mood ?? 'calm'}${frame.fixed ? ' fixed' : ''}`;
   document.documentElement.lang = app.lang;
   strip.replaceChildren(
-    h('p', {}, t('practice')),
+    h('p', {}, t(frame.mood === 'real' ? 'realStrip' : 'practice')),
     ...(frame.stop ? [button(t('stop'), frame.stop, 'chip', 'stop')] : []),
     ...(frame.read ? [button(t('readMe'), readAloud, 'chip', 'read')] : []),
   );
   screen.replaceChildren(...children.filter((c): c is Node | string => !!c));
   window.scrollTo(0, 0);
   screen.scrollTop = 0;
+  if (document.hidden) pause();
   return screen;
 }
+
+/** Holds anything that would move on by itself while the page is being read out. */
+let reading: ((now: boolean) => void) | undefined;
+export const onReading = (fn: (now: boolean) => void) => { reading = fn; };
 
 function readAloud() {
   hush();
   const parts = document.querySelectorAll<HTMLElement>('#screen :is(h1,h2,p,li,figcaption,button,a)');
   const text = [...parts]
-    .filter((el) => el.offsetParent !== null && !el.parentElement?.closest('p,li,button,a'))
+    .filter((el) => el.offsetParent !== null && !el.parentElement?.closest('p,li,button,a') && !el.closest('[aria-hidden]'))
     .map((el) => el.innerText.trim())
     .filter(Boolean)
     .join('. ');
-  if (!voiceFor(app.lang)) toast(t('voiceHelp'));
-  else speak(text, app.lang);
+  if (!voice()) return toast(t('voiceHelp'));
+  const hold = reading;
+  const mine = ++readNo;
+  let over = false;
+  const end = () => {
+    if (over || mine !== readNo) return;
+    over = true;
+    hold?.(false);
+  };
+  hold?.(true);
+  speak(text, app.lang, 1, 0.9, end);
+  // Some phones never say they have finished; the story must not wait for ever.
+  if (hold) later(end, 4000 + text.length * 130);
 }
+let readNo = 0;
 
 export function toast(message: string) {
   document.querySelector('.toast')?.remove();

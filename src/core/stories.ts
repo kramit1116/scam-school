@@ -134,11 +134,11 @@ const parcel: Story = {
 };
 
 const power: Story = {
-  id: 'power', kind: 'scam', channel: 'sms', who: 'nPower', costume: 'lineman', habit: 'hCall',
+  id: 'power', kind: 'scam', channel: 'sms', who: 'nPower', onCall: 'nLineman', costume: 'lineman', habit: 'hCall',
   nodes: {
     start: {
       lines: [{ k: 'e1', prop: 'clock' }, { k: 'e2', prop: 'clock' }],
-      choices: [{ k: 'cRingBack', to: 'call' }, { k: 'cCheckBill', to: 'bill' }, { k: 'letRing', to: 'ringing' }],
+      choices: [{ k: 'cRingBack', to: 'call' }, { k: 'cCheckBill', to: 'bill' }, { k: 'cIgnore', to: 'ringing' }],
     },
     // He rings you. Letting it ring is a whole answer.
     ringing: { screen: 'ringing', lines: [], choices: [{ k: 'answer', to: 'call' }, { k: 'letRing', end: 'waited' }] },
@@ -149,7 +149,7 @@ const power: Story = {
     },
     more: { screen: 'call', lines: [{ k: 'e5', prop: 'clock', power: 1 }], choices: [{ k: 'cPay2000', to: 'after', pay: 2000 }, { k: 'cCheckBill', to: 'bill' }] },
     after: { screen: 'call', lines: [], choices: [{ k: 'cCheckBill', to: 'bill' }] },
-    bill: { screen: 'call', lines: [{ k: 'billOk', note: true }], choices: [{ k: 'done', end: 'checked' }] },
+    bill: { screen: 'bill', lines: [{ k: 'billOk', note: true }], choices: [{ k: 'done', end: 'checked' }] },
   },
 };
 

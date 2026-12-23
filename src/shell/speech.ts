@@ -8,7 +8,7 @@ export function voiceFor(lang: Lang): SpeechSynthesisVoice | undefined {
   return mine.find((v) => /[-_]IN/i.test(v.lang)) ?? mine[0];
 }
 
-export function speak(text: string, lang: Lang, pitch = 1, rate = 0.95): boolean {
+export function speak(text: string, lang: Lang, pitch = 1, rate = 0.95, ended?: () => void): boolean {
   const voice = voiceFor(lang);
   if (!voice) return false;
   const u = new SpeechSynthesisUtterance(text);
@@ -16,6 +16,7 @@ export function speak(text: string, lang: Lang, pitch = 1, rate = 0.95): boolean
   u.lang = voice.lang;
   u.pitch = pitch;
   u.rate = rate;
+  if (ended) u.onend = u.onerror = () => ended();
   speechSynthesis.speak(u);
   return true;
 }

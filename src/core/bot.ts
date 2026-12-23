@@ -23,6 +23,8 @@ export function actions(story: Story, s: State): Action[] {
     ...node.choices.map((_, i): Action => ({ type: 'choose', i })),
     { type: 'idle' },
     { type: 'leave' },
+    // Any call that rings can be left to ring out.
+    ...(node.screen === 'ringing' || (s.at === 'start' && (story.channel === 'call' || story.channel === 'video')) ? [{ type: 'unanswered' } as const] : []),
     ...(node.lines.some((l) => l.timer) || s.heard.some((l) => l.timer) ? [{ type: 'zero' } as const] : []),
   ];
 }

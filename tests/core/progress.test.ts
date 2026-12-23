@@ -10,7 +10,7 @@ describe('progress', () => {
   it('survives a round trip', () => {
     const store = memory();
     save(store, finish({ ...fresh(), lang: 'hi' }, 'kadak', ['clock', 'cap']));
-    expect(load(store)).toEqual({ lang: 'hi', gentle: false, seen: ['kadak'], props: ['cap', 'clock'] });
+    expect(load(store)).toEqual({ lang: 'hi', gentle: false, voice: true, seen: ['kadak'], props: ['cap', 'clock'] });
   });
   it.each(['{', '7', 'null', '{"seen":5,"props":["x"],"lang":"fr"}'])('shrugs off a broken record: %s', (raw) => {
     expect(load(memory(raw))).toEqual(fresh());

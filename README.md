@@ -35,12 +35,14 @@ published anywhere yet. To host it, run `npm run build` and serve the `dist/` fo
 - Some callers are genuine (a constable, your bank, family with a truly new number), so the lesson is judgement, not fear.
 - After each one, a calm replay of the tricks used, as five things he wears: cap, clock, lock, sweet, key.
 - A pretend call to 1930 for whoever "lost money", a card to print for the wall, and one page of real help.
+- "Read to me" on calls, chats, messages and payments reads what is said and what you can press.
+- The phone's Back button hangs up or goes one screen back. A call that goes out of sight falls silent and waits.
 - "Without shouting" keeps every story and drops the barking, heartbeat and vibration.
 
 ## How it treats you
 
 - There is nowhere to type: no PIN pad, no number field. A test checks every screen.
-- No account, tracking, ads or network calls. The only things saved are your language, the shouting setting, which stories
+- No account, tracking, ads or network calls. The only things saved are your language, the shouting and voice settings, which stories
   you have seen and which tricks are in the trunk, on your own phone. "Forget everything" erases them.
 - Real phone and website links are on the "Real help" page only, behind a second tap.
 - No ending is called a failure.
@@ -65,7 +67,7 @@ first visit with only the keyboard, and play a story with the network off.
 
 | Measured | Value | From |
 |---|---|---|
-| First load, everything included | 443 KB (budget 450) | `results/weight.json` |
+| First load, everything included | 448 KB (budget 450) | `results/weight.json` |
 | Words per sentence, average and longest, Hindi | 4.2 and 12 | `results/reading.json` |
 | The same, English | 4.2 and 11 | `results/reading.json` |
 | Stories with a dead end | none | `results/stories.json` |

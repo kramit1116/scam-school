@@ -13,6 +13,8 @@ import { playStory } from './story.ts';
 
 const page = (...children: Parameters<typeof h>[2][]) => h('div', { class: 'page' }, ...children);
 const backBar = (to: () => void = home) => button(t('back'), to, 'plain', 'back');
+/** Where Back goes from the first screen of all: to the language, until a story has been played. */
+const before = () => (app.progress.seen.length ? home() : welcome());
 
 export function start() {
   if (!app.progress.lang) return welcome();
@@ -40,7 +42,7 @@ export function intro() {
   quiet();
   const begin = (gentle: boolean) => () => { app.update({ gentle }); sound(); warmUp(); };
   show(
-    { read: true },
+    { read: true, back: before },
     page(
       h('h1', {}, t('appName')),
       h('p', {}, t('introLead')),
@@ -55,31 +57,43 @@ export function intro() {
 }
 
 /** Meenu rings first: answer, reply and hang up, on a call that is kind. Then the inspector. */
-function warmUp() {
+function warmUp(again = false) {
+  // A new first call is a new try of the phone's voice.
+  if (!again) app.update({ voice: true });
   playStory(meenu, {
-    done: () => {
+    done: (state) => {
+      if (again) return home();
+      // Nobody picked up: wait at the start rather than send a shouting stranger.
+      if (state.over === 'waited') return intro();
       quiet();
       sound()?.cut(true);
       const first = () => play(stories[0]!);
       if (!voiceFor(app.lang)) {
-        show({}, page(h('p', { class: 'big' }, t('callEnded'))));
+        show({ back: home }, page(h('p', { class: 'big' }, t('callEnded'))));
         later(first, 1800);
         return;
       }
-      show(
-        { read: true },
-        page(
-          h('h1', {}, t('voiceAsk')),
-          button(t('yes'), first, 'green push', 'yes'),
-          button(t('no'), () => {
-            show({ read: true }, page(h('p', { class: 'big' }, t('voiceHelp')), button(t('next'), first, 'push', 'go')));
-            focus('#go');
-          }, 'plain', 'no')),
-      );
-      focus('#yes');
+      voiceQuestion(first);
     },
     stop: home,
+    back: again ? home : intro,
   });
+}
+
+/** Phones can list a voice they cannot speak, so ask. "No" means the bark and the words carry it. */
+function voiceQuestion(first: () => void) {
+  show(
+    { read: true, back: home },
+    page(
+      h('h1', {}, t('voiceAsk')),
+      button(t('yes'), () => { app.update({ voice: true }); first(); }, 'green push', 'yes'),
+      button(t('no'), () => {
+        app.update({ voice: false });
+        show({ back: () => voiceQuestion(first) }, page(h('p', { class: 'big' }, t('voiceHelp')), button(t('next'), first, 'push', 'go')));
+        focus('#go');
+      }, 'plain', 'no')),
+  );
+  focus('#yes');
 }
 
 export function play(story: Story) {
@@ -135,7 +149,7 @@ export function home() {
 function trunk() {
   quiet();
   show(
-    { read: true },
+    { read: true, back: home },
     page(
       h('h1', {}, t('trunk')),
       h('p', {}, t('trunkLead')),
@@ -156,11 +170,11 @@ function library() {
   quiet();
   const met = allStories.filter((s) => app.progress.seen.includes(s.id) || s.id === 'meenu');
   show(
-    { read: true },
+    { read: true, back: home },
     page(
       h('h1', {}, t('again2')),
       h('ul', { class: 'menu' }, ...met.map((s) =>
-        h('li', {}, h('button', { type: 'button', class: 'tile who', id: `s-${s.id}`, onclick: () => (s.id === 'meenu' ? warmUp() : play(s)) },
+        h('li', {}, h('button', { type: 'button', class: 'tile who', id: `s-${s.id}`, onclick: () => (s.id === 'meenu' ? warmUp(true) : play(s)) },
           art(face(s), 'avatar'), h('span', {}, t(s.who)))))),
       backBar()),
   );
@@ -181,10 +195,11 @@ function settings() {
     focus('#sure');
   }, 'plain', 'forget');
   show(
-    { read: true },
+    { read: true, back: home },
     page(
       h('h1', {}, t('settings')),
       toggle('shouting', app.progress.gentle ? 'off' : 'on', () => app.update({ gentle: !app.progress.gentle }), 'loud'),
+      toggle('phoneVoice', app.progress.voice ? 'on' : 'off', () => app.update({ voice: !app.progress.voice }), 'voice'),
       toggle('language', 'otherLang', () => app.update({ lang: app.lang === 'hi' ? 'en' : 'hi' }), 'language'),
       wipe,
       h('p', {}, t('privacy')),
@@ -212,7 +227,7 @@ function realHelp() {
   };
   const source = (href: string, about: string) => h('a', { class: 'source', href, rel: 'noopener noreferrer', target: '_blank' }, `${t('source')}: ${about}`);
   show(
-    { mood: 'real', read: true },
+    { mood: 'real', read: true, back: home },
     page(
       h('h1', {}, t('thisIsReal')),
       h('p', {}, t('helpLead')),
@@ -247,13 +262,13 @@ export function dial(back: () => void) {
     later(() => {
       sound()?.cut();
       sound()?.chime();
-      show({ read: true }, page(h('h1', {}, '1930'), h('p', { class: 'big' }, t('dialAnswer')), h('p', {}, t('dialDone')), button(t('done'), back, 'push', 'done')));
+      show({ read: true, back }, page(h('h1', {}, '1930'), h('p', { class: 'big' }, t('dialAnswer')), h('p', {}, t('dialDone')), button(t('done'), back, 'push', 'done')));
       focus('#done');
     }, 2600);
   };
   mark();
   show(
-    { read: true },
+    { read: true, back },
     page(h('h1', {}, t('dialTitle')), h('p', {}, t('dialHint')), shown, h('div', { class: 'keypad' }, ...keys), backBar(back)),
   );
   focus('#d1');
@@ -262,7 +277,7 @@ export function dial(back: () => void) {
 export function card() {
   quiet();
   show(
-    { read: true },
+    { read: true, back: home },
     page(
       h('div', { class: 'sheet' },
         art(bust('kadak'), 'bust'),

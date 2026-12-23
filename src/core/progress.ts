@@ -5,6 +5,8 @@ import type { PropId } from './types.ts';
 export interface Progress {
   lang: Lang | null;
   gentle: boolean;
+  /** False once they said they could not hear the phone's voice: then it is not relied on. */
+  voice: boolean;
   seen: string[];
   props: PropId[];
 }
@@ -12,7 +14,7 @@ export interface Progress {
 export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const KEY = 'bahurupiya';
 export const PROPS: PropId[] = ['cap', 'clock', 'lock', 'sweet', 'key'];
-export const fresh = (): Progress => ({ lang: null, gentle: false, seen: [], props: [] });
+export const fresh = (): Progress => ({ lang: null, gentle: false, voice: true, seen: [], props: [] });
 
 export function load(store: Store | undefined): Progress {
   try {
@@ -21,6 +23,7 @@ export function load(store: Store | undefined): Progress {
     return {
       lang: raw.lang === 'hi' || raw.lang === 'en' ? raw.lang : null,
       gentle: raw.gentle === true,
+      voice: raw.voice !== false,
       seen: Array.isArray(raw.seen) ? raw.seen.filter((s) => typeof s === 'string') : [],
       props: PROPS.filter((p) => Array.isArray(raw.props) && raw.props.includes(p)),
     };

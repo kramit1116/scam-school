@@ -9,7 +9,10 @@ export const S = {
   // Frame
   appName: t('बहुरूपिया', 'The man of many costumes'),
   practice: t('अभ्यास · कुछ भी असली नहीं', 'PRACTICE · nothing here is real'),
+  realStrip: t('यह पन्ना असली है', 'This page is REAL'),
   stop: t('रुकें', 'Stop'),
+  paused: t('खेल रुका हुआ है', 'Paused'),
+  goOn: t('आगे चलें', 'Go on'),
   readMe: t('सुनाएँ', 'Read to me'),
   back: t('वापस', 'Back'),
   home: t('घर', 'Home'),
@@ -39,6 +42,7 @@ export const S = {
   timer: t('गिरफ़्तारी में बाक़ी', 'Arrest in'),
   callEnded: t('कॉल ख़त्म', 'Call ended'),
   letRing: t('बजने दें', 'Let it ring'),
+  cIgnore: t('अभी कुछ न करें', 'Do nothing for now'),
 
   // Chats, messages, pretend pages
   closeChat: t('चैट बंद करें', 'Close the chat'),
@@ -67,7 +71,6 @@ export const S = {
   nBank: t('आपका बैंक', 'Your bank'),
   nJob: t('काम वाली रिया', 'Ria from work'),
   nGroup: t('मुनाफ़ा क्लब', 'Lucky Profit Club'),
-  nSir: t('गुरु धनवान', 'Guru Richman'),
   nHelper: t('मदद वाला टिंकू', 'Tinku the helper'),
 
   // Warm-up: Meenu
@@ -146,6 +149,8 @@ export const S = {
   cCheckBill: t('अपने असली बिल पर जाँचें', 'Check your own real bill'),
   cPay10: t('₹10 भरें (नकली)', 'Pay ₹10 (pretend)'),
   cPay2000: t('₹2,000 भरें (नकली)', 'Pay ₹2,000 (pretend)'),
+  billTitle: t('आपका बिजली बिल (नकली)', 'Your power bill (pretend)'),
+  billDue: t('बाक़ी रकम', 'Amount due'),
   billOk: t('आपके असली बिल पर कुछ बाक़ी नहीं है।', 'Your real bill shows nothing to pay.'),
 
   // 9: the genuine bank
@@ -186,7 +191,7 @@ export const S = {
   h4: t('फ़ोन मत काटना, काम अधूरा है!', 'Do not hang up, the work is not done!'),
   h5: t('एक कोड और आएगा! वह भी बताओ!', 'One more code is coming! Tell me that too!'),
   cShare: t('स्क्रीन शेयर करें (नकली)', 'Share my screen (pretend)'),
-  cRingBank: t('“मैं खुद बैंक को फ़ोन करूँगा”', '“I will ring the bank myself”'),
+  cRingBank: t('“मैं खुद बैंक से पूछ लूँ”', '“I will ring the bank myself”'),
   cReadCode: t('कोड पढ़कर बताएँ (नकली)', 'Read out the code (pretend)'),
 
   // Endings
@@ -270,6 +275,7 @@ export const S = {
   on: t('चालू', 'On'),
   off: t('बंद', 'Off'),
   language: t('भाषा', 'Language'),
+  phoneVoice: t('फ़ोन की आवाज़ में बोलना', 'Speak with the phone’s voice'),
   forget: t('सब भूल जाएँ', 'Forget everything'),
   forgetSure: t('हाँ, सब मिटा दें', 'Yes, erase it all'),
   about: t('बहुरूपिया पुराने ज़माने के भेस बदलने वाले कलाकार हैं। वे आख़िर में हमेशा बता देते हैं।', 'A bahurupiya is a travelling impersonator. In the end, he always tells you.'),
@@ -289,7 +295,6 @@ export const S = {
   // Pretend 1930
   dialTitle: t('1930 मिलाइए (नकली)', 'Dial 1930 (pretend)'),
   dialHint: t('एक-एक करके दबाएँ: 1, 9, 3, 0', 'Press one by one: 1, 9, 3, 0'),
-  dialDigit: t('अंक', 'Digit'),
   dialAnswer: t('“1930 से बोल रहे हैं। बताइए क्या हुआ, कब, और कितने पैसे गए।”', '“This is 1930. Tell us what happened, when, and how much.”'),
   dialDone: t('बस इतना ही। असल में भी ऐसे ही मिलाना है।', 'That is all. Dial it the same way if it is real.'),
 
