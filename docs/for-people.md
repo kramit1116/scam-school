@@ -8,6 +8,9 @@ Nothing here has been tried with real people yet.
 2. Play as if you had never seen it: language, "I am ready", Meenu, the inspector.
 3. Then hand it to someone older and say only "try this". Do not help. Watch.
 
+On an Android phone in Chrome, also: start the inspector's call, then press the phone's Back button twice, quickly.
+The first should hang up; the second should go to the pretend phone's home, not leave the app.
+
 ## Questions
 
 - Did your heart speed up while he shouted?
@@ -38,6 +41,7 @@ The Hindi was written to be spoken, by a machine. Read `src/strings.ts` aloud on
 | `goOn`, `paused` | आगे चलें, खेल रुका हुआ है | natural? |
 | `cRingBank` | मैं खुद बैंक से पूछ लूँ | |
 | `cIgnore` | अभी कुछ न करें | |
+| `voiceTry` | आवाज़ फिर आज़मा रहे हैं… | clear? |
 | `voiceHelp` | …"Text-to-speech" में हिंदी जोड़ें | do the phone's Hindi settings use another name? |
 | `eWaited` | आपने कुछ नहीं किया, और कुछ नहीं हुआ। | does it sound like praise? |
 | `b1`, `b3` | आपके बैंक से बोल रही हूँ / नहीं पूछूँगी | the bank caller is a woman; right? |

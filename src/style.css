@@ -75,9 +75,9 @@ body.fixed #phone{height:100vh;height:100dvh;min-height:0}
 .timer{position:absolute;left:.6rem;top:.6rem;background:#8a5a00;color:#fff;font-weight:700;font-size:min(.9rem,4vw);border-radius:.4rem;padding:.2rem .7rem;line-height:1.2;max-width:50%}
 .timer b{display:block;font:400 min(2rem,9vw)/1.1 Yatra,serif;font-variant-numeric:tabular-nums}
 .say{font-weight:700;font-size:1.3rem;line-height:1.35}
-.call .say{padding:.6rem 1rem;min-height:min(4.6rem,13vh)}
+.call .say{padding:.6rem 1rem;min-height:min(4.6rem,13vh);font-size:min(1.3rem,9vw)}
 .call .opts{padding:.3rem .9rem}
-.call .opts button{background:var(--lime);color:var(--ink);text-align:left}
+.call .opts button{background:var(--lime);color:var(--ink);text-align:left;font-size:min(1.15rem,8vw)}
 .call .acts .red{min-height:min(4.4rem,13vh);font-size:min(1.35rem,8vw)}
 .overlay{position:absolute;left:.6rem;right:.6rem;bottom:.6rem;display:grid;gap:.4rem}.overlay p{border-radius:.5rem;padding:.4rem .7rem;font-weight:700;font-size:min(1.1rem,6vw);line-height:1.3}
 .watching{background:var(--red);color:#fff;text-align:center}.overlay .code{background:var(--paper);color:var(--ink);font-size:min(.95rem,5vw)}.code b{display:block;font:400 min(1.8rem,10vw)/1.2 Yatra,serif;letter-spacing:.1em}
@@ -133,7 +133,12 @@ p.msg.typing{font-size:.9rem;color:#5a4a36}
 .call .video{grid-area:1/1/3/2;min-height:0}
 .call .middle{grid-area:1/2}
 .call .acts{grid-area:2/2;padding-bottom:.5rem}
-.call .say{min-height:0;padding:.3rem .9rem;font-size:1.15rem}
+.call .say{min-height:0;padding:.3rem .9rem;font-size:min(1.15rem,8vh)}
+.call .opts button{font-size:min(1.15rem,7vh);min-height:max(48px,13vh)}
+.self{top:auto;bottom:.4rem;font-size:min(.8rem,4.5vh)}
+.timer{font-size:min(.9rem,6vh)}.timer b{font-size:min(2rem,11vh)}
+.overlay p,.overlay .code{font-size:min(.95rem,5.5vh)}.code b{font-size:min(1.8rem,9vh)}
+.video.tall{max-height:100%}
 .call .acts .red{min-height:48px}
 .video.tall{grid-area:1/1/3/2}
 }

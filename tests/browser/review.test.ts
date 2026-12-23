@@ -278,6 +278,39 @@ describe('smaller things', () => {
     expect(await page.locator('.say').evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(20);
   });
 
+  it.each([['hi', 360, 640], ['en', 360, 640], ['hi', 640, 360], ['en', 640, 360]] as const)('keeps his words in view at 200%% text, %s %i×%i', async (lang, width, height) => {
+    const page = await visit(site, { width, height, zoom: 2, progress: { lang }, query: 'hold&speed=8' });
+    await openStory(page, story('kadak'));
+    await page.locator('.opts button').nth(1).click();
+    await page.locator('.opts button').nth(1).waitFor();
+    const seen = await page.locator('.say').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const box = el.closest('.middle')!.getBoundingClientRect();
+      return r.top >= box.top - 1 && r.top + 40 <= box.bottom;
+    });
+    expect(seen).toBe(true);
+    const apart = await page.evaluate(() => {
+      const a = document.querySelector('.timer')!.getBoundingClientRect();
+      const b = document.querySelector('.self')!.getBoundingClientRect();
+      return a.right <= b.left || a.bottom <= b.top || b.bottom <= a.top;
+    });
+    expect(apart).toBe(true);
+    expect(await reach(page, '#off')).toBe(true);
+  });
+
+  it.each(['hi', 'en'] as const)('shows the code without scrolling on a sideways phone at 200%% text, %s', async (lang) => {
+    const page = await visit(site, { width: 640, height: 360, zoom: 2, progress: { lang }, query: 'hold&speed=8' });
+    await openStory(page, story('share'));
+    await page.locator('.opts button').first().click();
+    await page.locator('.opts button').first().waitFor();
+    await page.waitForTimeout(300);
+    const whole = await page.locator('.code b').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+    expect(whole).toBe(true);
+  });
+
   it.each(['hi', 'en'] as const)('shows the whole code at 200%% text, %s', async (lang) => {
     const page = await visit(site, { width: 360, height: 640, zoom: 2, progress: { lang }, query: 'hold&speed=8' });
     await openStory(page, story('share'));

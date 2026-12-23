@@ -229,6 +229,8 @@ export function playStory(story: Story, hooks: Hooks) {
     );
     // On a small screen with large text, bring the first reply into view and leave his words above it.
     box.firstElementChild?.scrollIntoView?.({ block: 'nearest' });
+    // If both cannot be seen, his words come first: the reply peeks out below them.
+    if (view === 'call') document.querySelector('.say')?.scrollIntoView?.({ block: 'nearest' });
     // Only calls push on by themselves; a chat or a page waits as long as you like.
     if (view === 'call') armIdle(mine);
   }
