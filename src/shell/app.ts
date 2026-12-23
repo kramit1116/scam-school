@@ -44,7 +44,11 @@ export const voice = () => (app.progress.voice ? voiceFor(app.lang) : undefined)
 interface Timer { fn: () => void; left: number; since: number; id: number }
 let generation = 0;
 const timers = new Set<Timer>();
+/** Two reasons to stand still: the app is out of sight, or the page is being read out. */
 let paused = false;
+let held = false;
+const running = () => !paused && !held;
+export const beingRead = () => held;
 
 function arm(timer: Timer) {
   timer.since = performance.now();
@@ -53,11 +57,11 @@ function arm(timer: Timer) {
     timer.fn();
   }, timer.left);
 }
-/** A timer that dies with the screen that set it, and waits while the app is out of sight. */
+/** A timer that dies with the screen that set it, and waits while the app is out of sight or reading. */
 export function later(fn: () => void, ms: number): () => void {
   const timer: Timer = { fn, left: ms / speed, since: 0, id: 0 };
   timers.add(timer);
-  if (!paused) arm(timer);
+  if (running()) arm(timer);
   return () => {
     clearTimeout(timer.id);
     timers.delete(timer);
@@ -70,8 +74,11 @@ export function quiet() {
   timers.forEach((timer) => clearTimeout(timer.id));
   timers.clear();
   paused = false;
+  held = false;
+  readNo++;
+  clearTimeout(readTimer);
   resumed = undefined;
-  reading = undefined;
+  afterRead = undefined;
   document.querySelector('.paused')?.remove();
   hush();
   navigator.vibrate?.(0);
@@ -82,25 +89,31 @@ let resumed: (() => void) | undefined;
 /** What the running screen must do again after a pause, such as say the line that was cut off. */
 export const onResume = (fn: () => void) => { resumed = fn; };
 
-/** Out of sight: no voice, no heart, no buzzing, and the clock stands still. */
-function pause() {
-  if (paused) return;
-  paused = true;
+function freeze() {
   const now = performance.now();
   timers.forEach((timer) => {
     clearTimeout(timer.id);
     if (timer.since) timer.left = Math.max(0, timer.left - (now - timer.since));
     timer.since = 0;
   });
-  hush();
   navigator.vibrate?.(0);
   made?.cut();
+}
+const thaw = () => { if (running()) timers.forEach(arm); };
+
+/** Out of sight: no voice, no heart, no buzzing, and the clock stands still. */
+function pause() {
+  if (paused) return;
+  stopReading();
+  paused = true;
+  freeze();
+  hush();
 }
 function resume() {
   if (!paused) return;
   paused = false;
   if (ctx?.state === 'suspended') void ctx.resume();
-  timers.forEach(arm);
+  thaw();
   resumed?.();
 }
 /** A story waits for a tap before it goes on. The calm pages just carry on. */
@@ -123,17 +136,21 @@ document.addEventListener('visibilitychange', look);
 window.addEventListener('pagehide', pause);
 window.addEventListener('pageshow', () => { if (!document.hidden) back(); });
 
-// The phone's own Back button. While there is somewhere to go back to, one extra history entry is
-// held, so that Back comes to us instead of leaving the app.
+// The phone's own Back button. While there is somewhere to go back to, spare history entries are
+// held, so that Back comes to us instead of leaving the app. There are two, added on a tap: Chrome on
+// Android may skip an entry that no tap made, and one of ours is put back without one after a Back.
+const SPARE = 2;
 let goBack: (() => void) | undefined;
 let stopStory: (() => void) | undefined;
 let ours = false;
-const deep = () => (history.state as { deep?: boolean } | null)?.deep === true;
+const depth = () => (history.state as { deep?: number } | null)?.deep ?? 0;
 function guard() {
-  if (goBack && !deep()) history.pushState({ deep: true }, '');
-  else if (!goBack && deep() && !ours) {
+  if (ours) return;
+  if (goBack) {
+    for (let d = depth(); d < SPARE; d++) history.pushState({ deep: d + 1 }, '');
+  } else if (depth()) {
     ours = true;
-    history.back();
+    history.go(-depth());
   }
 }
 window.addEventListener('popstate', () => {
@@ -141,6 +158,13 @@ window.addEventListener('popstate', () => {
   else goBack?.();
   guard();
 });
+// After the button has done its work, so that the screen it opened is the one guarded.
+window.addEventListener('click', guard);
+// Whoever presses something has heard enough.
+window.addEventListener('click', (e) => {
+  const pressed = (e.target as Element).closest('button,a');
+  if (pressed && pressed.id !== 'read') stopReading();
+}, true);
 
 export interface Frame {
   /** 'calm' is limewashed wall, 'dark' is a call. */
@@ -158,6 +182,7 @@ export interface Frame {
 export function show(frame: Frame, ...children: (Node | string | false | undefined)[]): HTMLElement {
   const screen = document.getElementById('screen')!;
   const strip = document.getElementById('strip')!;
+  stopReading();
   stopStory = frame.stop;
   goBack = frame.back;
   document.querySelector('.paused')?.remove();
@@ -178,11 +203,27 @@ export function show(frame: Frame, ...children: (Node | string | false | undefin
   return screen;
 }
 
-/** Holds anything that would move on by itself while the page is being read out. */
-let reading: ((now: boolean) => void) | undefined;
-export const onReading = (fn: (now: boolean) => void) => { reading = fn; };
+// While the page is read out, nothing moves on by itself: not his next line, not the clock, not the heart.
+let afterRead: (() => void) | undefined;
+let readNo = 0;
+let readTimer = 0;
+/** What the running screen must do after a reading has run to its end. */
+export const onReadingDone = (fn: () => void) => { afterRead = fn; };
+
+function release() {
+  readNo++;
+  clearTimeout(readTimer);
+  held = false;
+  thaw();
+}
+function stopReading() {
+  if (!held) return;
+  release();
+  hush();
+}
 
 function readAloud() {
+  stopReading();
   hush();
   const parts = document.querySelectorAll<HTMLElement>('#screen :is(h1,h2,p,li,figcaption,button,a)');
   const text = [...parts]
@@ -190,21 +231,21 @@ function readAloud() {
     .map((el) => el.innerText.trim())
     .filter(Boolean)
     .join('. ');
-  if (!voice()) return toast(t('voiceHelp'));
-  const hold = reading;
+  // A tap on this button is a fair new try of a voice they once said they could not hear.
+  if (!voiceFor(app.lang)) return toast(t('voiceHelp'));
+  if (!app.progress.voice) toast(t('voiceTry'));
+  held = true;
+  freeze();
   const mine = ++readNo;
-  let over = false;
   const end = () => {
-    if (over || mine !== readNo) return;
-    over = true;
-    hold?.(false);
+    if (mine !== readNo) return;
+    release();
+    afterRead?.();
   };
-  hold?.(true);
   speak(text, app.lang, 1, 0.9, end);
   // Some phones never say they have finished; the story must not wait for ever.
-  if (hold) later(end, 4000 + text.length * 130);
+  readTimer = window.setTimeout(end, (4000 + text.length * 130) / speed);
 }
-let readNo = 0;
 
 export function toast(message: string) {
   document.querySelector('.toast')?.remove();

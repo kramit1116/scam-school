@@ -87,6 +87,60 @@ describe('Read to me', () => {
   });
 });
 
+/** A voice that takes its time and keeps a queue, as a real one does. */
+const slowVoice = `window.__spoken = []; let queue = [], timer = 0;
+const play = () => {
+  if (timer || !queue.length) return;
+  const u = queue[0];
+  window.__spoken.push(u.text);
+  timer = setTimeout(() => { timer = 0; queue.shift(); u.onend?.(); play(); }, window.__ms ?? 8000);
+};
+const list = ['hi-IN', 'en-IN'].map((lang) => ({ lang, localService: true, name: lang }));
+Object.defineProperty(window, 'speechSynthesis', { value: {
+  getVoices: () => list,
+  speak: (u) => { queue.push(u); play(); },
+  cancel: () => { clearTimeout(timer); timer = 0; const old = queue; queue = []; old.forEach((u) => u.onerror?.()); },
+} });
+window.SpeechSynthesisUtterance = function (text) { this.text = text; };`;
+const heard = (page: Page) => page.evaluate<string[]>('window.__spoken');
+
+describe('Read to me, with a voice that takes its time', () => {
+  it('stops as soon as they choose, and he speaks next', async () => {
+    const page = await visit(site, { init: slowVoice, query: 'speed=4' });
+    await openStory(page, story('kadak'));
+    await page.evaluate('window.__ms = 300');
+    await page.locator('.opts button').nth(1).waitFor();
+    await page.evaluate('window.__ms = 60000');
+    await page.click('#read');
+    await page.evaluate('window.__spoken.length = 0; window.__ms = 300');
+    await page.getByRole('button', { name: /ask at home/ }).click();
+    await expect.poll(async () => (await heard(page))[0]).toBe('Tell no one! Shut the door!');
+  });
+
+  it('holds the clock while it reads, and starts it again after', async () => {
+    const page = await visit(site, { init: slowVoice, query: 'speed=2' });
+    await openStory(page, story('kadak'));
+    await page.evaluate('window.__ms = 300');
+    await page.locator('.opts button').nth(1).click();
+    await page.locator('.timer:visible').waitFor();
+    await page.evaluate('window.__ms = 3500');
+    await page.click('#read');
+    const clock = () => page.locator('.timer b').textContent();
+    const then = await clock();
+    await page.waitForTimeout(2500);
+    expect(await clock()).toBe(then);
+    await expect.poll(clock, { timeout: 8000 }).not.toBe(then);
+  });
+
+  it('tries an unheard voice again, and says where to switch it on', async () => {
+    const page = await visit(site, { init: slowVoice, progress: { voice: false }, query: 'hold' });
+    await page.click('#help');
+    await page.click('#read');
+    expect((await heard(page))[0]).toContain('This is real');
+    expect(await page.locator('.toast').textContent()).toContain('Settings');
+  });
+});
+
 describe('Real help', () => {
   it.each([['en', 'This page is REAL'], ['hi', 'यह पन्ना असली है']] as const)('says in %s that the page is real', async (lang, words) => {
     const page = await visit(site, { progress: { lang } });
@@ -124,6 +178,22 @@ describe('the Back button of the phone', () => {
     await first.click('#en');
     await first.goBack();
     await first.locator('#hi').waitFor();
+  });
+});
+
+describe('Back twice in a row', () => {
+  it('has a spare entry made by a tap, for phones that skip the others', async () => {
+    const page = await visit(site, { query: 'hold&speed=8' });
+    await openStory(page, story('kadak'));
+    await page.locator('.call').waitFor();
+    expect(await page.evaluate('history.state.deep')).toBe(2);
+    await page.goBack();
+    await page.locator('.after').waitFor();
+    await page.click('#home');
+    await page.locator('.slot').waitFor();
+    await expect.poll(() => page.evaluate('history.state?.deep ?? 0')).toBe(0);
+    await page.goBack();
+    expect(page.url()).toBe('about:blank');
   });
 });
 

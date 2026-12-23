@@ -33,6 +33,8 @@ export const S = {
   no: t('नहीं', 'No'),
   voiceHelp: t('कोई बात नहीं, सब कुछ लिखा भी आएगा। आवाज़ के लिए फ़ोन की सेटिंग में "Text-to-speech" में हिंदी जोड़ें।', 'No matter, every word is also written. For speech, add your language under "Text-to-speech" in phone settings.'),
 
+  voiceTry: t('आवाज़ फिर आज़मा रहे हैं। सुनाई दे तो सेटिंग में आवाज़ चालू कर दें।', 'Trying the voice again. If you hear it, switch it on in Settings.'),
+
   // Calls
   videoCall: t('वीडियो कॉल', 'Video call'),
   voiceCall: t('फ़ोन आ रहा है', 'Incoming call'),

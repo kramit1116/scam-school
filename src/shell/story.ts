@@ -2,10 +2,10 @@
 import { begin, nodeOf, step, type State } from '../core/engine.ts';
 import type { Line, Screen, Story } from '../core/types.ts';
 import { S, type Key } from '../strings.ts';
-import { alive, app, focus, hold, later, onReading, onResume, quiet, show, sound, t, voice as phoneVoice } from './app.ts';
+import { alive, app, beingRead, focus, hold, later, onReadingDone, onResume, quiet, show, sound, t, voice as phoneVoice } from './app.ts';
 import { art, button, h } from './dom.ts';
 import { bust, face, puppet } from './puppet.ts';
-import { speak, syllables } from './speech.ts';
+import { hush, speak, syllables } from './speech.ts';
 
 export interface Hooks {
   done: (state: State) => void;
@@ -215,6 +215,8 @@ export function playStory(story: Story, hooks: Hooks) {
         const pay = c.k === 'payGo';
         const label = view === 'ring' ? '' : t(c.k);
         return button(label, () => {
+          // His last words must not still be queued when he answers this.
+          hush();
           if (view === 'chat') {
             const mineBubble = spoken(label);
             log.append(h('p', { class: mineBubble ? 'msg me' : 'did' }, label.replace(/^“|”$/g, '')));
@@ -267,7 +269,7 @@ export function playStory(story: Story, hooks: Hooks) {
       const move = (now: number) => {
         if (!live()) return;
         const s = (now - t0) / 1000;
-        const m = s < secs ? Math.abs(Math.sin(s * 15)) * (0.45 + 0.55 * Math.abs(Math.sin(s * 5.3))) : 0;
+        const m = s < secs && !beingRead() ? Math.abs(Math.sin(s * 15)) * (0.45 + 0.55 * Math.abs(Math.sin(s * 5.3))) : 0;
         face.style.setProperty('--m', m.toFixed(2));
         if (!calm()) face.style.setProperty('--n', (s < secs ? Math.sin(s * 6) * p : 0).toFixed(2));
         if (s < secs) requestAnimationFrame(move);
@@ -321,16 +323,16 @@ export function playStory(story: Story, hooks: Hooks) {
       cancelNext = later(next, view === 'call' ? voiceLine(line, text) : 1200 + text.length * 40);
     };
     if (view === 'call') {
-      // A call that was cut off by a pause says its line again; reading the screen holds it.
+      // A call that was cut off by a pause says its line again.
       onResume(() => {
         if (mine !== turn || !saying) return;
         cancelNext();
         cancelNext = later(next, voiceLine(saying.line, saying.text));
       });
-      onReading((now) => {
+      // After a reading, the line it covered is over, and they get the whole wait to choose.
+      onReadingDone(() => {
+        if (mine !== turn) return;
         cancelNext();
-        cancelIdle();
-        if (now || mine !== turn) return;
         if (saying) cancelNext = later(next, 400);
         else armIdle(mine);
       });
