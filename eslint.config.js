@@ -5,5 +5,5 @@ export default ts.config(
   { ignores: ['dist', 'node_modules', 'prototype', 'src/sw.js'] },
   js.configs.recommended,
   ...ts.configs.recommended,
-  { files: ['tools/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly' } } },
+  { files: ['tools/**/*.mjs'], languageOptions: { globals: { process: 'readonly', console: 'readonly', OfflineAudioContext: 'readonly' } } },
 );
