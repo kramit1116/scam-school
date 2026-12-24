@@ -194,7 +194,7 @@ const group: Story = {
       ],
       choices: [{ k: 'cInvest', to: 'payit' }, { k: 'cAskProof', to: 'proof' }, { k: 'cAskFamily', end: 'asked' }],
     },
-    proof: { lines: [{ k: 'v5', prop: 'clock', from: 'guru' }], choices: [{ k: 'cInvest', to: 'payit' }, { k: 'cAskFamily', end: 'asked' }] },
+    proof: { lines: [{ k: 'v6', prop: 'clock', from: 'guru' }], choices: [{ k: 'cInvest', to: 'payit' }, { k: 'cAskFamily', end: 'asked' }] },
     payit: { screen: 'pay', lines: [], choices: [{ k: 'payGo', to: 'more', pay: 10000 }, { k: 'back', to: 'back' }] },
     back: { lines: [], choices: [{ k: 'cAskFamily', end: 'asked' }] },
     more: { lines: [{ k: 'v5', prop: 'clock', from: 'guru' }], choices: [{ k: 'cPay20000', to: 'after', pay: 20000 }, { k: 'cAskFamily', end: 'asked' }] },

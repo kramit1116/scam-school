@@ -1,7 +1,7 @@
 {
   "measure": "words per sentence, over every string on screen",
   "hi": {
-    "sentences": 340,
+    "sentences": 342,
     "average": 4.27,
     "longest": {
       "key": "introLead",
@@ -10,7 +10,7 @@
     }
   },
   "en": {
-    "sentences": 339,
+    "sentences": 341,
     "average": 4.23,
     "longest": {
       "key": "hEarn",

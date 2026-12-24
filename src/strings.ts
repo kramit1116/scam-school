@@ -182,6 +182,7 @@ export const S = {
   v3: t('मैंने तो घर ले लिया! वाह!', 'I bought a house! Wow!'),
   v4: t('बस 10 मिनट बचे! देर मत करो!', 'Only 10 minutes left! Do not be late!'),
   v5: t('और ₹20,000 डालो, तभी पैसा निकलेगा!', 'Put in ₹20,000 more to take money out!'),
+  v6: t('पहले पैसा लगाओ! निकालने की बात बाद में!', 'Put money in first! Ask about taking out later!'),
   cInvest: t('₹10,000 लगाएँ (नकली)', 'Invest ₹10,000 (pretend)'),
   cPay20000: t('₹20,000 और डालें (नकली)', 'Put in ₹20,000 more (pretend)'),
   cAskProof: t('“मेरा पैसा कब निकलेगा?”', '“When can I take money out?”'),
