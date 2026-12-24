@@ -205,6 +205,12 @@ export function playStory(story: Story, hooks: Hooks) {
     focus('#off');
   }
 
+  /** Into view. Words taller than their space show from their first line, not from their last. */
+  function showWords(say: HTMLElement | null) {
+    const room = say?.parentElement?.clientHeight ?? 0;
+    say?.scrollIntoView?.({ block: say.offsetHeight > room ? 'start' : 'nearest' });
+  }
+
   function choices(mine: number) {
     if (mine !== turn) return;
     const node = nodeOf(story, state);
@@ -230,7 +236,7 @@ export function playStory(story: Story, hooks: Hooks) {
     // On a small screen with large text, bring the first reply into view and leave his words above it.
     box.firstElementChild?.scrollIntoView?.({ block: 'nearest' });
     // If both cannot be seen, his words come first: the reply peeks out below them.
-    if (view === 'call') document.querySelector('.say')?.scrollIntoView?.({ block: 'nearest' });
+    if (view === 'call') showWords(document.querySelector<HTMLElement>('.say'));
     // Only calls push on by themselves; a chat or a page waits as long as you like.
     if (view === 'call') armIdle(mine);
   }
@@ -314,7 +320,7 @@ export function playStory(story: Story, hooks: Hooks) {
       const say = document.querySelector<HTMLElement>('.say');
       if (say) {
         say.textContent = text;
-        say.scrollIntoView?.({ block: 'nearest' });
+        showWords(say);
       }
       document.querySelector<HTMLElement>('.call')?.style.setProperty('--p', String(power));
       // The minute he offers after the clock has run out.

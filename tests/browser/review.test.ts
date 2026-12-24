@@ -298,6 +298,18 @@ describe('smaller things', () => {
     expect(await reach(page, '#off')).toBe(true);
   });
 
+  // Until the app's own font has arrived, a wider one is used and his words can be taller than their space.
+  it('shows the first line of his words with a wide stand-in font on a sideways phone', async () => {
+    const page = await visit(site, { width: 640, height: 360, zoom: 2, progress: { lang: 'en' }, query: 'hold&speed=8' });
+    await page.addStyleTag({ content: '*{font-family:"DejaVu Sans"!important}' });
+    await openStory(page, story('kadak'));
+    await page.locator('.opts button').nth(1).click();
+    await page.locator('.opts button').nth(1).waitFor();
+    await page.waitForTimeout(500);
+    const top = await page.locator('.say').evaluate((el) => el.getBoundingClientRect().top - el.closest('.middle')!.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(-1);
+  });
+
   it.each(['hi', 'en'] as const)('shows the code without scrolling on a sideways phone at 200%% text, %s', async (lang) => {
     const page = await visit(site, { width: 640, height: 360, zoom: 2, progress: { lang }, query: 'hold&speed=8' });
     await openStory(page, story('share'));
