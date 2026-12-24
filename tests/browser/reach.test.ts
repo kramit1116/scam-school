@@ -22,6 +22,8 @@ describe.concurrent.each(['hi', 'en'] as const)('at 360×640, %s', (lang) => {
       await follow(page, story, path, async () => {
         await sound(page);
         expect(await offScreen(page, '.opts button, #off, #read'), `${story.id} ${path}`).toEqual([]);
+        // The payment page's lesson, and what a pretend page says, are whole without scrolling.
+        expect(await offScreen(page, '.sheetview .pin, .sheetview .say'), `${story.id} ${path}`).toEqual([]);
         expect(await page.evaluate(() => scrollY + document.getElementById('phone')!.scrollTop)).toBe(0);
       });
       await page.locator('#home').click();
@@ -38,4 +40,18 @@ describe.concurrent.each(['hi', 'en'] as const)('at 360×640, %s', (lang) => {
       expect(await offScreen(page, '#off'), `${story.id} ${path}`).toEqual([]);
     });
   }, 180000);
+});
+
+describe.concurrent.each([[320, 568], [640, 360], [360, 740]] as const)('at %s×%s', (width, height) => {
+  it.each(['hi', 'en'] as const)('the PIN box and the parcel page’s words are whole, %s', async (lang) => {
+    const page = await visit(site, { width, height, progress: { lang }, query: 'hold&speed=20' });
+    for (const [id, waitFor] of [['scan', '.pay-go'], ['parcel', '.sheetview .say:not(:empty)']] as const) {
+      await openStory(page, allStories.find((s) => s.id === id)!);
+      await page.locator('.opts button').first().click();
+      await page.locator(waitFor).waitFor();
+      await page.locator('.opts button').first().waitFor();
+      expect(await offScreen(page, '.sheetview .pin, .sheetview .say:not(:empty)'), id).toEqual([]);
+      await page.click('#stop');
+    }
+  });
 });

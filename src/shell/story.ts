@@ -183,8 +183,9 @@ export function playStory(story: Story, hooks: Hooks) {
       h('p', { class: 'tag' }, t('payTitle')),
       h('h1', {}, t('paySending')),
       h('p', { class: 'amount' }, `₹${amount.toLocaleString('en-IN')}`),
-      h('p', {}, `${t('payTo')}: ${story.id === 'scan' ? t('payNameBhola') : t(story.who)}`),
-      h('p', { class: 'pin' }, t('pinNext')));
+      // The lesson sits straight under the sum, where the smallest phone still shows it.
+      h('p', { class: 'pin' }, t('pinNext')),
+      h('p', {}, `${t('payTo')}: ${story.id === 'scan' ? t('payNameBhola') : t(story.who)}`));
   }
 
   function pageView() {
