@@ -39,14 +39,20 @@ export function playStory(story: Story, hooks: Hooks) {
   /** What has left their pretend pocket, where there is no chat to keep the record. */
   const spent = () => h('p', { class: 'did spent', role: 'status', hidden: true });
   function drawSpent() {
-    const el = document.querySelector<HTMLElement>('.page .spent, .call .spent');
+    const el = document.querySelector<HTMLElement>('.sheetview .spent, .call .spent');
     if (!el || !state.paid) return;
     el.hidden = false;
     el.textContent = spentText(state.paid);
   }
   const voice = story.channel === 'video' || story.channel === 'call';
   const textual: View = 'chat';
-  const log = h('div', { class: 'log', role: 'log', 'aria-label': t(story.who), 'aria-live': 'polite' });
+  const log = h('div', { class: 'log', role: 'log', 'aria-label': t(story.who), 'aria-live': 'polite', tabindex: '0' });
+  /** The messages scroll in their own space. The newest shows, from its first line if it is taller than that space. */
+  function reveal(el: Element | null) {
+    if (!(el instanceof HTMLElement)) return;
+    const tall = el.offsetHeight > log.clientHeight;
+    log.scrollTop = tall ? el.offsetTop - log.offsetTop : log.scrollHeight;
+  }
 
   const viewFor = (screen: Screen | undefined): View =>
     screen === 'ringing' ? 'ring'
@@ -153,7 +159,7 @@ export function playStory(story: Story, hooks: Hooks) {
     view = 'chat';
     const sms = story.channel === 'sms';
     show(
-      { mood: 'calm', stop: hooks.stop, read: true, back: leave },
+      { mood: 'calm', fixed: true, stop: hooks.stop, read: true, back: leave },
       h('div', { class: `chat${sms ? ' sms' : ''}` },
         h('header', {},
           art(face(story), 'avatar'),
@@ -173,48 +179,41 @@ export function playStory(story: Story, hooks: Hooks) {
       state = step(story, state, { type: 'choose', i });
       enter();
     };
-    show(
-      { mood: 'calm', stop: hooks.stop, read: true, back: retreat },
-      h('div', { class: 'page pay' },
-        h('p', { class: 'tag' }, t('payTitle')),
-        h('h1', {}, t('paySending')),
-        h('p', { class: 'amount' }, `₹${amount.toLocaleString('en-IN')}`),
-        h('p', {}, `${t('payTo')}: ${story.id === 'scan' ? t('payNameBhola') : t(story.who)}`),
-        h('p', { class: 'pin' }, t('pinNext')),
-        h('div', { class: 'opts push' }),
-        button(t('closePage'), leave, 'plain', 'off')),
-    );
-    focus('#off');
+    paper('pay', retreat,
+      h('p', { class: 'tag' }, t('payTitle')),
+      h('h1', {}, t('paySending')),
+      h('p', { class: 'amount' }, `₹${amount.toLocaleString('en-IN')}`),
+      h('p', {}, `${t('payTo')}: ${story.id === 'scan' ? t('payNameBhola') : t(story.who)}`),
+      h('p', { class: 'pin' }, t('pinNext')));
   }
 
   function pageView() {
     view = 'page';
-    show(
-      { mood: 'calm', stop: hooks.stop, read: true, back: leave },
-      h('div', { class: 'page web' },
-        h('h1', { class: 'url' }, t('pageName')),
-        h('div', { class: 'parcel', 'aria-hidden': 'true' }),
-        spent(),
-        h('p', { class: 'say', 'aria-live': 'assertive' }),
-        h('div', { class: 'opts push' }),
-        button(t('closePage'), leave, 'plain', 'off')),
-    );
-    focus('#off');
+    paper('web', leave,
+      h('h1', { class: 'url' }, t('pageName')),
+      h('div', { class: 'parcel', 'aria-hidden': 'true' }),
+      spent(),
+      h('p', { class: 'say', 'aria-live': 'assertive' }));
   }
 
   /** Their own bill, on their own paper: nobody rings, nobody shouts. */
   function billView() {
     view = 'bill';
+    paper('bill', leave,
+      h('h1', {}, t('billTitle')),
+      h('div', { class: 'paper' },
+        h('p', {}, t('billDue')),
+        h('p', { class: 'amount' }, '₹0'),
+        h('p', { class: 'say', 'aria-live': 'assertive' })));
+  }
+
+  /** A pretend page: what it says scrolls if it must, and the choices stay under the thumb. */
+  function paper(kind: string, back: () => void, ...content: Node[]) {
     show(
-      { mood: 'calm', stop: hooks.stop, read: true, back: leave },
-      h('div', { class: 'page bill' },
-        h('h1', {}, t('billTitle')),
-        h('div', { class: 'paper' },
-          h('p', {}, t('billDue')),
-          h('p', { class: 'amount' }, '₹0'),
-          h('p', { class: 'say', 'aria-live': 'assertive' })),
-        h('div', { class: 'opts push' }),
-        button(t('closePage'), leave, 'plain', 'off')),
+      { mood: 'calm', fixed: true, stop: hooks.stop, read: true, back },
+      h('div', { class: `sheetview ${kind}` },
+        h('div', { class: 'page', tabindex: '0', role: 'group', 'aria-label': t(kind === 'pay' ? 'payTitle' : kind === 'web' ? 'pageName' : 'billTitle') }, ...content),
+        h('div', { class: 'acts' }, h('div', { class: 'opts' }), button(t('closePage'), leave, 'plain', 'off'))),
     );
     focus('#off');
   }
@@ -250,7 +249,11 @@ export function playStory(story: Story, hooks: Hooks) {
       }),
     );
     // On a small screen with large text, bring the first reply into view and leave his words above it.
-    box.firstElementChild?.scrollIntoView?.({ block: 'nearest' });
+    if (view === 'chat') {
+      // The choices take room from the messages: keep the newest in view.
+      reveal(log.lastElementChild);
+      box.scrollTop = 0;
+    } else box.firstElementChild?.scrollIntoView?.({ block: 'nearest' });
     // If both cannot be seen, his words come first: the reply peeks out below them.
     if (view === 'call') showWords(document.querySelector<HTMLElement>('.say'));
     // Only calls push on by themselves; a chat or a page waits as long as you like.
@@ -320,7 +323,7 @@ export function playStory(story: Story, hooks: Hooks) {
       if (view === 'chat') {
         const typing = h('p', { class: 'msg typing', 'aria-hidden': 'true' }, t('typing'));
         log.append(typing);
-        typing.scrollIntoView?.({ block: 'nearest' });
+        reveal(typing);
         later(() => {
           typing.remove();
           if (mine !== turn) return;
@@ -332,7 +335,7 @@ export function playStory(story: Story, hooks: Hooks) {
             last = h('figure', { class: 'msg them code-pic' }, art(fakeCode(), 'qr'), h('figcaption', {}, t('fakeCode')));
             log.append(last);
           }
-          last.scrollIntoView?.({ block: 'nearest' });
+          reveal(last);
           sound()?.pop();
           later(next, 600 + text.length * 30);
         }, 800);

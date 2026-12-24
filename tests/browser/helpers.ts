@@ -94,4 +94,23 @@ export async function sound(page: Page) {
   expect(found.inputs).toBe(0);
   expect(found.real).toBe(0);
   expect(found.strip.length).toBeGreaterThan(10);
+  // Asked of the screen, not of the page: the strip and its Stop must be where an eye can see them.
+  expect(await offScreen(page, '#strip p, #stop'), 'the practice strip and Stop are on the screen').toEqual([]);
+}
+
+/** Those of these that are not wholly on the screen, or lie under something that scrolls them away. */
+export function offScreen(page: Page, selector: string): Promise<string[]> {
+  return page.evaluate((selector) => [...document.querySelectorAll<HTMLElement>(selector)]
+    .filter((el) => {
+      const r = el.getBoundingClientRect();
+      const inside = (top: number, bottom: number) => r.top >= top - 1 && r.bottom <= bottom + 1;
+      if (!inside(0, innerHeight)) return true;
+      for (let box = el.parentElement; box; box = box.parentElement) {
+        if (getComputedStyle(box).overflowY === 'visible' || box === document.body || box === document.documentElement) continue;
+        const b = box.getBoundingClientRect();
+        if (!inside(b.top, b.bottom)) return true;
+      }
+      return false;
+    })
+    .map((el) => el.textContent ?? ''), selector);
 }
