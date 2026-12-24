@@ -27,6 +27,10 @@ The first should hang up; the second should go to the pretend phone's home, not 
 - With no Hindi voice: is the wordless bark frightening or funny?
 - Is the heartbeat audible on a phone speaker? Does the vibration help?
 
+- After hanging up, the phone reads the ending aloud. Is that welcome, or does it break the quiet? With TalkBack on,
+  do the two voices talk over each other?
+- Do the faces before the first word look neutral, or sad or stern? Does anyone still guess from the face?
+
 ## Hindi to check
 
 The Hindi was written to be spoken, by a machine. Read `src/strings.ts` aloud once. Least sure of:
@@ -44,6 +48,9 @@ The Hindi was written to be spoken, by a machine. Read `src/strings.ts` aloud on
 | `voiceTry` | आवाज़ फिर आज़मा रहे हैं… | clear? |
 | `voiceHelp` | …"Text-to-speech" में हिंदी जोड़ें | do the phone's Hindi settings use another name? |
 | `eWaited` | आपने कुछ नहीं किया, और कुछ नहीं हुआ। | does it sound like praise? |
+| `eAsked` | अब उसकी चाल नहीं चलेगी | natural? |
+| `spent`, `pinNext` | ₹… चले गए। बदले में कुछ नहीं आया। / अब यह आपका पिन माँगेगा… | is "चले गए" clear enough? |
+| `fMohan` … `fShare` | what Meenu says when asked | do they sound like a grandchild? |
 | `b1`, `b3` | आपके बैंक से बोल रही हूँ / नहीं पूछूँगी | the bank caller is a woman; right? |
 
 ## Facts to open once

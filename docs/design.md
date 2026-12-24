@@ -7,6 +7,10 @@ one side read as a smear); a number nobody has saved shows no face, so the two n
 are held to one screen, chats and pages scroll, because at 200% text a fixed chat left no room for the replies; the clock is
 ochre; the practice strip is shorter.
 
+After the first review: every caller wears the same quiet face until they speak (only the inspector's first call keeps its
+glare), the two new-number stories are three apart (the order is now 1 to 4, 6, 7, 5, 8 to 12), Meenu answers when you ask
+at home, sent money stays visible, the pay screen says a PIN would come next, and the ending is read aloud after the silence.
+
 ## Who it is for
 
 Someone of 60 or 70 whose phone rings with numbers they do not know. They were raised to respect a uniform and to be polite

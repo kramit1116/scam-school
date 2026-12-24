@@ -1,27 +1,27 @@
 {
   "budgetBytes": 450000,
-  "bytes": 449196,
-  "gzipBytes": 391431,
+  "bytes": 347474,
+  "gzipBytes": 285659,
   "files": [
     {
       "file": "assets/index.js",
-      "bytes": 67473,
-      "gzip": 23488
+      "bytes": 71800,
+      "gzip": 24804
     },
     {
       "file": "assets/index.css",
-      "bytes": 16125,
-      "gzip": 4466
+      "bytes": 17361,
+      "gzip": 4748
     },
     {
-      "file": "assets/mukta-devanagari-400-normal.woff2",
-      "bytes": 99352,
-      "gzip": 99363
+      "file": "assets/mukta-devanagari-400.woff2",
+      "bytes": 58788,
+      "gzip": 58747
     },
     {
-      "file": "assets/mukta-devanagari-700-normal.woff2",
-      "bytes": 105040,
-      "gzip": 105093
+      "file": "assets/mukta-devanagari-700.woff2",
+      "bytes": 64996,
+      "gzip": 64995
     },
     {
       "file": "assets/mukta-latin-400-normal.woff2",
@@ -34,9 +34,9 @@
       "gzip": 21632
     },
     {
-      "file": "assets/yatra-one-devanagari-400-normal.woff2",
-      "bytes": 72032,
-      "gzip": 72072
+      "file": "assets/yatra-one-devanagari-400.woff2",
+      "bytes": 45376,
+      "gzip": 45409
     },
     {
       "file": "assets/yatra-one-latin-400-normal.woff2",
@@ -70,8 +70,8 @@
     },
     {
       "file": "sw.js",
-      "bytes": 1390,
-      "gzip": 685
+      "bytes": 1369,
+      "gzip": 692
     }
   ]
 }

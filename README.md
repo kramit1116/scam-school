@@ -33,6 +33,8 @@ published anywhere yet. To host it, run `npm run build` and serve the `dist/` fo
   a new number "from" family, a code to scan to "receive" money, a stuck parcel, a power cut, work from home, a lucky
   investment group, a helper who wants your screen.
 - Some callers are genuine (a constable, your bank, family with a truly new number), so the lesson is judgement, not fear.
+- Nobody's face gives them away before they speak, and Meenu answers when you ask someone at home.
+- Pretend money that leaves stays on the screen, and the ending is read aloud where the phone has a voice.
 - After each one, a calm replay of the tricks used, as five things he wears: cap, clock, lock, sweet, key.
 - A pretend call to 1930 for whoever "lost money", a card to print for the wall, and one page of real help.
 - "Read to me" on calls, chats, messages and payments reads what is said and what you can press.
@@ -67,7 +69,7 @@ first visit with only the keyboard, and play a story with the network off.
 
 | Measured | Value | From |
 |---|---|---|
-| First load, everything included | 448 KB (budget 450) | `results/weight.json` |
+| First load, everything included | 347 KB (budget 450) | `results/weight.json` |
 | Words per sentence, average and longest, Hindi | 4.2 and 12 | `results/reading.json` |
 | The same, English | 4.2 and 11 | `results/reading.json` |
 | Stories with a dead end | none | `results/stories.json` |

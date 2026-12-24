@@ -1,8 +1,8 @@
 {
   "measure": "words per sentence, over every string on screen",
   "hi": {
-    "sentences": 317,
-    "average": 4.18,
+    "sentences": 340,
+    "average": 4.27,
     "longest": {
       "key": "introLead",
       "text": "इस पर ठग फ़ोन करेंगे, ताकि असली ठग से आप न डरें",
@@ -10,8 +10,8 @@
     }
   },
   "en": {
-    "sentences": 316,
-    "average": 4.16,
+    "sentences": 339,
+    "average": 4.23,
     "longest": {
       "key": "hEarn",
       "text": "If you must pay to earn, it is not a job",

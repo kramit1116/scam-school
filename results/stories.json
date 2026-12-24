@@ -65,24 +65,6 @@
     "scamLines": 5
   },
   {
-    "id": "meenunew",
-    "kind": "genuine",
-    "states": 12,
-    "nodes": 3,
-    "unreached": [],
-    "endings": [
-      "asked",
-      "checked",
-      "left",
-      "trusted",
-      "waited"
-    ],
-    "longestPath": 3,
-    "stuck": [],
-    "idleCosts": [],
-    "scamLines": 0
-  },
-  {
     "id": "scan",
     "kind": "scam",
     "states": 26,
@@ -113,6 +95,24 @@
     "stuck": [],
     "idleCosts": [],
     "scamLines": 3
+  },
+  {
+    "id": "meenunew",
+    "kind": "genuine",
+    "states": 12,
+    "nodes": 3,
+    "unreached": [],
+    "endings": [
+      "asked",
+      "checked",
+      "left",
+      "trusted",
+      "waited"
+    ],
+    "longestPath": 3,
+    "stuck": [],
+    "idleCosts": [],
+    "scamLines": 0
   },
   {
     "id": "power",
