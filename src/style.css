@@ -1,9 +1,9 @@
 /* Painted travelling theatre: limewash, red ochre, flat cut card, brass. */
-@font-face{font-family:Yatra;font-display:swap;src:url('@fontsource/yatra-one/files/yatra-one-devanagari-400-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Yatra;font-display:swap;src:url('./fonts/yatra-one-devanagari-400.woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
 @font-face{font-family:Yatra;font-display:swap;src:url('@fontsource/yatra-one/files/yatra-one-latin-400-normal.woff2');unicode-range:U+0000-00FF,U+2013-2026}
-@font-face{font-family:Mukta;font-display:swap;src:url('@fontsource/mukta/files/mukta-devanagari-400-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Mukta;font-display:swap;src:url('./fonts/mukta-devanagari-400.woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
 @font-face{font-family:Mukta;font-display:swap;src:url('@fontsource/mukta/files/mukta-latin-400-normal.woff2');unicode-range:U+0000-00FF,U+2013-2026}
-@font-face{font-family:Mukta;font-display:swap;font-weight:700;src:url('@fontsource/mukta/files/mukta-devanagari-700-normal.woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Mukta;font-display:swap;font-weight:700;src:url('./fonts/mukta-devanagari-700.woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
 @font-face{font-family:Mukta;font-display:swap;font-weight:700;src:url('@fontsource/mukta/files/mukta-latin-700-normal.woff2');unicode-range:U+0000-00FF,U+2013-2026}
 :root{--lime:#f6ead0;--paper:#fdf6e4;--ink:#2b2118;--geru:#8e2f1f;--brass:#d9b04c;--neel:#1f3a52;--red:#b3261e;--green:#2f6b3a;--real:#e6eef2}
 *{box-sizing:border-box;margin:0;padding:0}
