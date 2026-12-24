@@ -64,12 +64,12 @@ node tools/sound.mjs
 ```
 
 The browser tests play every branch of every story, measure that nothing is audible after you hang up, keep "Hang up" on
-screen at 360×640 with 200% text, run [axe](https://github.com/dequelabs/axe-core) on each screen in both languages, do a
+screen at 360×640 with 200% text and "PRACTICE" and Stop in view through every chat, run [axe](https://github.com/dequelabs/axe-core) on each screen in both languages, do a
 first visit with only the keyboard, and play a story with the network off.
 
 | Measured | Value | From |
 |---|---|---|
-| First load, everything included | 347 KB (budget 450) | `results/weight.json` |
+| First load, everything included | 349 KB (budget 450) | `results/weight.json` |
 | Words per sentence, average and longest, Hindi | 4.2 and 12 | `results/reading.json` |
 | The same, English | 4.2 and 11 | `results/reading.json` |
 | Stories with a dead end | none | `results/stories.json` |

@@ -1,17 +1,17 @@
 {
   "budgetBytes": 450000,
-  "bytes": 347474,
-  "gzipBytes": 285659,
+  "bytes": 349063,
+  "gzipBytes": 286104,
   "files": [
     {
       "file": "assets/index.js",
-      "bytes": 71800,
-      "gzip": 24804
+      "bytes": 72023,
+      "gzip": 24986
     },
     {
       "file": "assets/index.css",
-      "bytes": 17361,
-      "gzip": 4748
+      "bytes": 18727,
+      "gzip": 5012
     },
     {
       "file": "assets/mukta-devanagari-400.woff2",
@@ -61,7 +61,7 @@
     {
       "file": "index.html",
       "bytes": 913,
-      "gzip": 555
+      "gzip": 556
     },
     {
       "file": "manifest.webmanifest",
@@ -71,7 +71,7 @@
     {
       "file": "sw.js",
       "bytes": 1369,
-      "gzip": 692
+      "gzip": 690
     }
   ]
 }
