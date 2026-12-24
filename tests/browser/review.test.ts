@@ -298,6 +298,19 @@ describe('smaller things', () => {
     expect(await reach(page, '#off')).toBe(true);
   });
 
+  // A wider font than ours (a slow first load, a phone's own choice) must not push the clock into the other box.
+  it.each(['hi', 'en'] as const)('keeps the clock clear of "You" sideways with a wide font, %s', async (lang) => {
+    const page = await visit(site, { width: 640, height: 360, zoom: 2, progress: { lang }, query: 'hold&speed=8' });
+    await page.addStyleTag({ content: '*{font-family:"DejaVu Sans"!important}' });
+    await openStory(page, story('kadak'));
+    await page.locator('.opts button').nth(1).click();
+    await page.locator('.opts button').nth(1).waitFor();
+    const [strip, clock, self] = await Promise.all(['#strip', '.timer', '.self'].map((s) => page.locator(s).boundingBox()));
+    expect(strip!.height).toBeLessThan(120);
+    expect(clock!.y + clock!.height).toBeLessThanOrEqual(self!.y);
+    expect(await reach(page, '#off')).toBe(true);
+  });
+
   // Until the app's own font has arrived, a wider one is used and his words can be taller than their space.
   it('shows the first line of his words with a wide stand-in font on a sideways phone', async () => {
     const page = await visit(site, { width: 640, height: 360, zoom: 2, progress: { lang: 'en' }, query: 'hold&speed=8' });

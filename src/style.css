@@ -137,6 +137,7 @@ p.msg.typing{font-size:.9rem;color:#5a4a36}
 /* A phone held sideways: the face beside the words, and the buttons beside the face. */
 @media(orientation:landscape) and (max-height:500px){
 #phone{max-width:none}
+#strip p{font-size:min(.82rem,4.6vh)}#strip .chip{font-size:min(.9rem,5.5vh)}
 .ring{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:safe center;justify-items:center;align-items:center;column-gap:1.2rem;row-gap:.4rem}
 .ring>.bust{grid-row:1/span 2;width:min(10rem,32vh);height:auto}
 .ring p{font-size:min(1.1rem,6vh);align-self:end}.ring h1{font-size:min(2.2rem,11vh);line-height:1.25;align-self:start}
