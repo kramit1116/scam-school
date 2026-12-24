@@ -153,10 +153,10 @@ describe('with no network', () => {
 
 describe('less motion, and no shouting', () => {
   it('stops the shaking when the phone asks for less motion', async () => {
-    const page = await visit(site);
+    // Only the first time does he shake at the ringing screen.
+    const page = await visit(site, { progress: { seen: ['meenu'] }, query: 'hold' });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.click('#library');
-    await page.click('#s-kadak');
+    await page.click('#open');
     expect(await page.locator('.bust.shake').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 

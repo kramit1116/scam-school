@@ -69,8 +69,8 @@ function warmUp(again = false) {
       sound()?.cut(true);
       const first = () => play(stories[0]!);
       if (!voiceFor(app.lang)) {
-        show({ back: home }, page(h('p', { class: 'big' }, t('callEnded'))));
-        later(first, 1800);
+        show({ back: home }, h('div', { class: 'page ended' }, art(bust('meenu'), 'bust'), h('p', { class: 'big' }, t('callEnded')), h('p', {}, t('thatsAll'))));
+        later(first, 2600);
         return;
       }
       voiceQuestion(first);
@@ -84,7 +84,9 @@ function warmUp(again = false) {
 function voiceQuestion(first: () => void) {
   show(
     { read: true, back: home },
-    page(
+    h('div', { class: 'page ended' },
+      art(bust('meenu'), 'bust'),
+      h('p', {}, t('thatsAll')),
       h('h1', {}, t('voiceAsk')),
       button(t('yes'), () => { app.update({ voice: true }); first(); }, 'green push', 'yes'),
       button(t('no'), () => {

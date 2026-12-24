@@ -86,8 +86,8 @@ const office = (c: Costume) => `<g class="office"><rect x="-300" y="-300" width=
 <g transform="translate(26 96)"><rect width="84" height="150" fill="#6e3b22"/><g fill="#e8d6ab"><rect x="8" y="10" width="13" height="38"/><rect x="24" y="16" width="10" height="32"/><rect x="38" y="8" width="16" height="40"/><rect x="58" y="14" width="12" height="34"/><rect x="9" y="64" width="18" height="34"/><rect x="31" y="58" width="11" height="40"/><rect x="46" y="66" width="24" height="32"/></g><path d="M0 50h84v6H0zM0 100h84v6H0z" fill="#43210f"/></g>
 <g transform="translate(286 92)"><rect width="84" height="60" fill="#e8d6ab" stroke="#6e3b22" stroke-width="6"/><path d="M14 20h56M14 31h44M14 42h52" stroke="#6e3b22" stroke-width="4" fill="none"/></g></g>`;
 
-/** `view` crops the drawing: the whole caller by default. */
-export function puppet(id: CostumeId, view = '0 0 390 520', fit = 'xMidYMid slice'): string {
+/** `view` crops the drawing: the whole caller by default. `still` is a face that gives nothing away. */
+export function puppet(id: CostumeId, view = '0 0 390 520', fit = 'xMidYMid slice', still = false): string {
   const c = COSTUMES[id];
   const [skin, shade] = c.skin;
   const [back, front] = HAIR[c.hair];
@@ -100,7 +100,7 @@ export function puppet(id: CostumeId, view = '0 0 390 520', fit = 'xMidYMid slic
     ? `<path class="moustache" d="M195 286c-22-10-44 2-66-14 4 26 34 36 66 22 32 14 62 4 66-22-22 16-44 4-66 14Z" fill="${INK}"/>`
     : c.moustache === 'thin' ? `<path class="moustache" d="M195 288c-16-8-34-4-48 8 18-2 32 4 48-2 16 6 30 0 48 2-14-12-32-16-48-8Z" fill="${INK}"/>` : '';
   const arm = c.kind ? '' : `<g class="arm"><path d="M306 540c4-50-2-90-22-120l38-14c26 40 36 84 32 134Z" fill="${c.shirt}" stroke="#00000030" stroke-width="3"/><path d="M284 424c-10-18-14-30-12-46 2-14 40-14 46 2 4 14 6 24 6 36Z" fill="${skin}"/><path d="M279 378c-6-22-10-40-8-54 2-10 16-10 18 0l8 48Z" fill="${skin}"/><path d="M298 384v18M308 384v16" stroke="${shade}" stroke-width="3"/>${c.pins ? PIN(314, 444) : ''}</g>`;
-  return `<svg viewBox="${view}" preserveAspectRatio="${fit}" class="puppet${c.kind ? ' kind' : ''}" aria-hidden="true" focusable="false">${office(c)}
+  return `<svg viewBox="${view}" preserveAspectRatio="${fit}" class="puppet${c.kind ? ' kind' : ''}${still ? ' still' : ''}" aria-hidden="true" focusable="false">${office(c)}
 <g class="body">${clothes(c)}<g class="head">${back}<path d="M165 322h60v54c-16 18-44 18-60 0Z" fill="${shade}"/>
 <g class="face"><ellipse cx="112" cy="252" rx="14" ry="22" fill="${shade}"/><ellipse cx="278" cy="252" rx="14" ry="22" fill="${shade}"/>
 <path d="M116 190c0-58 158-58 158 0v78c0 54-40 92-79 92s-79-38-79-92Z" fill="${skin}"/>${front}
@@ -109,16 +109,31 @@ export function puppet(id: CostumeId, view = '0 0 390 520', fit = 'xMidYMid slic
 <path d="M195 236l-15 42q15 10 30 0Z" fill="${shade}"/>
 <g class="mouth"><ellipse cx="195" cy="314" rx="30" ry="20" fill="#43130c"/><path d="M171 304q24-9 48 0v7h-48Z" fill="#fbf1d8"/><ellipse cx="195" cy="327" rx="16" ry="7" fill="#b5402a"/></g>
 <path class="sheepish" d="M172 316q23 13 46 0" stroke="#43130c" stroke-width="6" stroke-linecap="round" fill="none"/>
+<path class="flat" d="M175 313q20 7 40 0" stroke="#43130c" stroke-width="6" stroke-linecap="round" fill="none"/>
 <path class="smile" d="M168 310q27 30 54 0Z" fill="#fbf1d8" stroke="#43130c" stroke-width="5" stroke-linejoin="round"/>
 ${moustache}${glasses}</g>${top ? `<g class="cap">${top}</g>` : ''}</g>${arm}</g></svg>`;
 }
 
 /** Head and shoulders, for the ringing screen, chats and message cards. */
-export const bust = (id: CostumeId) => puppet(id, '70 70 250 310');
+export const bust = (id: CostumeId, still = false) => puppet(id, '70 70 250 310', 'xMidYMid slice', still);
 
 /** A number nobody has saved has no face yet. */
 export const NOBODY = '<svg viewBox="0 0 80 80" class="puppet" aria-hidden="true" focusable="false"><rect width="80" height="80" fill="#7d7466"/><circle cx="40" cy="31" r="15" fill="#f6ead0"/><path d="M11 80c0-42 58-42 58 0Z" fill="#f6ead0"/></svg>';
-export const face = (s: { costume: CostumeId; unsaved?: boolean }) => (s.unsaved ? NOBODY : bust(s.costume));
+/** How a caller looks before they have said anything: the same for the honest and the rest. */
+export const face = (s: { costume: CostumeId; unsaved?: boolean }, still = true) => (s.unsaved ? NOBODY : bust(s.costume, still));
+
+/** A code to "scan" that no camera could read: scattered squares, and his moustache in the middle. */
+export function fakeCode(): string {
+  const corner = (x: number, y: number) => `<path d="M${x} ${y}h7v7h-7zm1 1v5h5v-5z" fill-rule="evenodd"/><path d="M${x + 2} ${y + 2}h3v3h-3z"/>`;
+  let squares = '';
+  for (let y = 0; y < 25; y++)
+    for (let x = 0; x < 25; x++) {
+      const inCorner = (x < 8 && (y < 8 || y > 16)) || (x > 16 && y < 8);
+      const inMiddle = x > 4 && x < 20 && y > 8 && y < 16;
+      if (!inCorner && !inMiddle && (x * x * 3 + y * 7 + x * y * 5) % 11 < 5) squares += `M${x} ${y}h1v1h-1z`;
+    }
+  return `<svg viewBox="-2 -2 29 29" aria-hidden="true" focusable="false"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><g fill="${INK}"><path d="${squares}"/>${corner(0, 0)}${corner(18, 0)}${corner(0, 18)}<path d="M12.5 11.4c-1.6-.8-3.2.1-4.8-1 .3 1.900 2.5 2.600 4.8 1.600 2.300 1 4.500.3 4.800-1.600-1.600 1.100-3.200.2-4.800 1Z" transform="translate(12.5 11.8) scale(1.5) translate(-12.5 -11.8)"/></g></svg>`;
+}
 
 const box = (body: string) => `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">${body}</svg>`;
 export const PROP_ART: Record<PropId, string> = {

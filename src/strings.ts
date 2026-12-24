@@ -196,11 +196,28 @@ export const S = {
   cRingBank: t('“मैं खुद बैंक से पूछ लूँ”', '“I will ring the bank myself”'),
   cReadCode: t('कोड पढ़कर बताएँ (नकली)', 'Read out the code (pretend)'),
 
+  // What Meenu says when they ask at home
+  fMohan: t('हो सकता है असली हो। चलिए, साथ में थाने फ़ोन करते हैं।', 'It may well be real. Let us ring the station together.'),
+  fNewNo: t('वह संदेश मैंने नहीं भेजा। अच्छा हुआ आपने पूछ लिया!', 'I never sent that. Good that you asked!'),
+  fMeenuNew: t('हाँ, वह मेरा ही नया नंबर है! अच्छा किया जो पूछ लिया।', 'Yes, that is my new number! Good that you asked.'),
+  fScan: t('पैसे लेने के लिए कुछ स्कैन नहीं करते। अच्छा हुआ आपने पूछा!', 'You scan nothing to get money. Good that you asked!'),
+  fParcel: t('हमारा कोई पार्सल आना ही नहीं था। अच्छा हुआ आपने पूछा!', 'We are not waiting for any parcel. Good that you asked!'),
+  fBank: t('चलिए, कार्ड वाले नंबर पर साथ में फ़ोन करते हैं।', 'Let us ring the number on your card together.'),
+  fJob: t('पसंद दबाने के इतने पैसे कोई नहीं देता। अच्छा हुआ आपने पूछा!', 'Nobody pays that much for likes. Good that you asked!'),
+  fGroup: t('पैसा ऐसे दुगना नहीं होता। अच्छा हुआ आपने पूछा!', 'Money does not double like that. Good that you asked!'),
+  fShare: t('स्क्रीन किसी को नहीं दिखानी। अच्छा हुआ आपने पूछा!', 'Nobody gets to see your screen. Good that you asked!'),
+
+  // Money and codes
+  spent: t('₹{n} चले गए। बदले में कुछ नहीं आया।', '₹{n} went out. Nothing came in.'),
+  pinNext: t('अब यह आपका पिन माँगेगा। मतलब पैसे जा रहे हैं।', 'It would now ask for your PIN. That means money is leaving.'),
+  fakeCode: t('नकली कोड', 'A fake code'),
+  thatsAll: t('बस इतना ही करना होता है।', 'That is all it takes.'),
+
   // Endings
   eHardest: t('सबसे मुश्किल काम आपने कर दिया।', 'You just did the hardest part.'),
   eLeft: t('आपने छोड़ दिया। इतना ही काफ़ी था।', 'You walked away. That was enough.'),
   eWaited: t('आपने कुछ नहीं किया, और कुछ नहीं हुआ।', 'You did nothing, and nothing happened.'),
-  eAsked: t('आपने घर में पूछा। ताला टूट गया।', 'You asked at home. The lock is broken.'),
+  eAsked: t('आपने घर में पूछा। अब उसकी चाल नहीं चलेगी।', 'You asked at home. Now the trick has no hold on you.'),
   eChecked: t('आपने खुद जाँचा। यही सबसे अच्छी आदत है।', 'You checked for yourself. That is the best habit.'),
   ePaid: t('आपने रोक दिया। यह बड़ी बात है।', 'You stopped. That matters.'),
   eRealChecked: t('यह असली था, और आपने पक्का कर लिया।', 'It was real, and you made sure.'),

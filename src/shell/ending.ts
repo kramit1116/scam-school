@@ -3,10 +3,11 @@ import { linesOf, tricks, type State } from '../core/engine.ts';
 import { outcome } from '../core/outcome.ts';
 import type { Story } from '../core/types.ts';
 import { S, type Key } from '../strings.ts';
-import { app, focus, later, quiet, show, sound, t } from './app.ts';
+import { app, focus, later, quiet, show, sound, t, voice } from './app.ts';
 import { art, button, h } from './dom.ts';
-import { PROP_ART, puppet } from './puppet.ts';
+import { bust, PROP_ART, puppet } from './puppet.ts';
 import { dial } from './pages.ts';
+import { hush, speak } from './speech.ts';
 
 export interface Next {
   home: () => void;
@@ -27,11 +28,13 @@ export function ending(story: Story, state: State, next: Next) {
   quiet();
   sound()?.cut(!real);
   const stage = art(puppet(story.costume, '20 66 350 400', 'xMidYMin meet'), 'video');
-  const words = h('div', { class: 'words', role: 'status' });
+  const words = h('div', { class: 'words' });
+  const family = state.over === 'asked' && story.family ? t(story.family) : undefined;
   const called = story.channel === 'video' || story.channel === 'call';
   show(
     { mood: real ? 'calm' : 'dark', read: true, back: next.home },
-    h('div', { class: `after${real ? ' real' : ''}` }, !real && called && h('p', { class: 'cut' }, t('callEnded')), stage, words),
+    // A tap anywhere is enough to hush the voice that reads the ending.
+    h('div', { class: `after${real ? ' real' : ''}`, onclick: hush }, !real && called && h('p', { class: 'cut' }, t('callEnded')), stage, words),
   );
   const box = document.querySelector<HTMLElement>('.after')!;
   // The quiet comes before anything else: no sound and no words for more than a second.
@@ -40,14 +43,20 @@ export function ending(story: Story, state: State, next: Next) {
     document.body.className = 'calm';
     box.classList.add('quiet');
     words.append(
-      h('h1', {}, t(o.title)),
+      h('h1', { tabindex: '-1' }, t(o.title)),
+      ...(family ? [h('div', { class: 'msg them family' }, art(bust('meenu'), 'avatar'), h('p', {}, h('b', {}, `${t('nMeenu')}: `), family))] : []),
       h('p', {}, t(o.under)),
       ...(o.dial ? [button(t('practise1930'), () => dial(() => ending(story, { ...state }, next)), 'green', 'dial')] : []),
       button(t(real ? 'seeSigns' : 'seeTricks'), () => replay(story, state, next), 'push', 'see'),
       button(t('home'), next.home, 'plain', 'home'),
     );
-    focus('#see');
+    // The best sentence comes first for a screen reader; the buttons are the next stop.
+    focus('.words h1');
   }, hold);
+  // And it is said aloud, kindly, for whoever cannot read it.
+  later(() => {
+    if (voice()) speak([t(o.title), family, t(o.under)].filter(Boolean).join(' '), app.lang, 1.1, 0.9);
+  }, hold + 200);
   if (real) {
     later(() => sound()?.chime(), 400);
     return;

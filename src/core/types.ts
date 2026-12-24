@@ -19,6 +19,8 @@ export interface Line {
   note?: boolean;
   /** Who speaks, when it is not the story's caller (group chats). */
   from?: CostumeId;
+  /** A picture sent along with the words. */
+  art?: 'qr';
   /** Starts the countdown. */
   timer?: boolean;
 }
@@ -53,6 +55,8 @@ export interface Story {
   unsaved?: boolean;
   /** The one habit this story teaches. */
   habit: Key;
+  /** What Meenu says when they ask someone at home. */
+  family?: Key;
   /** For genuine callers: how one could tell. */
   signs?: Key[];
   nodes: Record<string, Node> & { start: Node };

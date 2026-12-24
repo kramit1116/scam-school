@@ -4,7 +4,7 @@ import type { Line, Screen, Story } from '../core/types.ts';
 import { S, type Key } from '../strings.ts';
 import { alive, app, beingRead, focus, hold, later, onReadingDone, onResume, quiet, show, sound, t, voice as phoneVoice } from './app.ts';
 import { art, button, h } from './dom.ts';
-import { bust, face, puppet } from './puppet.ts';
+import { bust, face, fakeCode, puppet } from './puppet.ts';
 import { hush, speak, syllables } from './speech.ts';
 
 export interface Hooks {
@@ -32,6 +32,18 @@ export function playStory(story: Story, hooks: Hooks) {
   let cancelIdle = () => {};
   let cancelNext = () => {};
   const loud = () => !app.progress.gentle;
+  // Only the first time the inspector rings does a face frighten before a word is said.
+  const glaring = story.id === 'kadak' && !app.progress.seen.includes('kadak');
+  let spoke = false;
+  const spentText = (n: number) => t('spent').replace('{n}', n.toLocaleString('en-IN'));
+  /** What has left their pretend pocket, where there is no chat to keep the record. */
+  const spent = () => h('p', { class: 'did spent', role: 'status', hidden: true });
+  function drawSpent() {
+    const el = document.querySelector<HTMLElement>('.page .spent, .call .spent');
+    if (!el || !state.paid) return;
+    el.hidden = false;
+    el.textContent = spentText(state.paid);
+  }
   const voice = story.channel === 'video' || story.channel === 'call';
   const textual: View = 'chat';
   const log = h('div', { class: 'log', role: 'log', 'aria-label': t(story.who), 'aria-live': 'polite' });
@@ -61,7 +73,7 @@ export function playStory(story: Story, hooks: Hooks) {
       { mood: 'night', fixed: true, stop: hooks.stop, read: true, back },
       h('div', { class: 'page ring' },
         h('p', {}, t(label)),
-        art(face(story), `bust${story.kind === 'scam' && loud() ? ' shake' : ''}`),
+        art(face(story, !glaring), `bust${glaring && loud() ? ' shake' : ''}`),
         h('h1', {}, t(story.who)),
         h('div', { class: 'row' },
           button(t(declineLabel), decline, 'red', 'no'),
@@ -86,7 +98,7 @@ export function playStory(story: Story, hooks: Hooks) {
     const video = story.channel === 'video';
     show(
       { mood: 'dark', fixed: true, stop: hooks.stop, read: true, back: leave },
-      h('div', { class: 'call' },
+      h('div', { class: `call${glaring || spoke ? '' : ' still'}` },
         h('h1', { class: 'sr' }, t(story.onCall ?? story.who)),
         h('div', { class: 'video' },
           art(puppet(story.costume), 'face'),
@@ -95,7 +107,7 @@ export function playStory(story: Story, hooks: Hooks) {
           h('p', { class: 'timer', hidden: true }, t('timer'), h('b', {})),
           h('div', { class: 'overlay' })),
         // Words and replies scroll together when text is very large; the red button never moves.
-        h('div', { class: 'middle' }, h('p', { class: 'say', 'aria-live': 'assertive' }), h('div', { class: 'opts' })),
+        h('div', { class: 'middle' }, h('p', { class: 'say', 'aria-live': 'assertive' }), spent(), h('div', { class: 'opts' })),
         h('div', { class: 'acts' }, button(t('hangup'), leave, 'red', 'off'))),
     );
     if (!beating) beat();
@@ -168,6 +180,7 @@ export function playStory(story: Story, hooks: Hooks) {
         h('h1', {}, t('paySending')),
         h('p', { class: 'amount' }, `₹${amount.toLocaleString('en-IN')}`),
         h('p', {}, `${t('payTo')}: ${story.id === 'scan' ? t('payNameBhola') : t(story.who)}`),
+        h('p', { class: 'pin' }, t('pinNext')),
         h('div', { class: 'opts push' }),
         button(t('closePage'), leave, 'plain', 'off')),
     );
@@ -181,6 +194,7 @@ export function playStory(story: Story, hooks: Hooks) {
       h('div', { class: 'page web' },
         h('h1', { class: 'url' }, t('pageName')),
         h('div', { class: 'parcel', 'aria-hidden': 'true' }),
+        spent(),
         h('p', { class: 'say', 'aria-live': 'assertive' }),
         h('div', { class: 'opts push' }),
         button(t('closePage'), leave, 'plain', 'off')),
@@ -228,6 +242,8 @@ export function playStory(story: Story, hooks: Hooks) {
             log.append(h('p', { class: mineBubble ? 'msg me' : 'did' }, label.replace(/^“|”$/g, '')));
           }
           state = step(story, state, { type: 'choose', i });
+          // In a chat the money leaves a mark where they can see it.
+          if (c.pay) log.append(h('p', { class: 'did spent' }, spentText(c.pay)));
           if (state.over) finish();
           else enter();
         }, pay ? 'pay-go' : view === 'pay' ? 'plain' : '');
@@ -308,10 +324,15 @@ export function playStory(story: Story, hooks: Hooks) {
         later(() => {
           typing.remove();
           if (mine !== turn) return;
-          const from = line.from && line.from !== story.costume ? art(bust(line.from), 'avatar') : false;
+          const from = line.from && line.from !== story.costume ? art(bust(line.from, true), 'avatar') : false;
           const bubble = line.note ? h('p', { class: 'did' }, text) : h('div', { class: `msg them${line.from ? ' group' : ''}` }, from, h('p', {}, text));
           log.append(bubble);
-          bubble.scrollIntoView?.({ block: 'nearest' });
+          let last: HTMLElement = bubble;
+          if (line.art === 'qr') {
+            last = h('figure', { class: 'msg them code-pic' }, art(fakeCode(), 'qr'), h('figcaption', {}, t('fakeCode')));
+            log.append(last);
+          }
+          last.scrollIntoView?.({ block: 'nearest' });
           sound()?.pop();
           later(next, 600 + text.length * 30);
         }, 800);
@@ -322,6 +343,9 @@ export function playStory(story: Story, hooks: Hooks) {
         say.textContent = text;
         showWords(say);
       }
+      // Expression begins with the first word.
+      spoke = true;
+      document.querySelector('.call')?.classList.remove('still');
       document.querySelector<HTMLElement>('.call')?.style.setProperty('--p', String(power));
       // The minute he offers after the clock has run out.
       if (state.at === 'zero') zeroDone = true;
@@ -375,6 +399,7 @@ export function playStory(story: Story, hooks: Hooks) {
     document.querySelector('.opts')?.replaceChildren();
     if (node.screen === 'share') shareOverlay();
     drawClock();
+    drawSpent();
     later(() => playLines(mine), view === 'call' ? 500 : 250);
   }
 

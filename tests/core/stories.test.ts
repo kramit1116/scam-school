@@ -66,6 +66,19 @@ describe('judgement, not fear', () => {
   });
 });
 
+describe('the pretend phone', () => {
+  it('keeps the two new-number stories well apart', () => {
+    const at = (id: string) => stories.findIndex((s) => s.id === id);
+    expect(Math.abs(at('newnumber') - at('meenunew'))).toBeGreaterThanOrEqual(3);
+  });
+  it('has Meenu answer wherever someone at home can be asked', () => {
+    for (const story of stories) {
+      const asks = Object.values(story.nodes).some((n) => n.choices.some((c) => c.end === 'asked'));
+      expect(!!story.family, story.id).toBe(asks);
+    }
+  });
+});
+
 describe('the scammer’s lines are no use as a script', () => {
   const scams = stories.filter((s) => s.kind === 'scam');
   it('covers at least eight kinds of scam', () => expect(scams.length).toBeGreaterThanOrEqual(8));

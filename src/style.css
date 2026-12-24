@@ -65,10 +65,15 @@ body.fixed #phone{height:100vh;height:100dvh;min-height:0}
 .left{transform:translateY(calc(var(--p,0)*7px)) rotate(calc(var(--p,0)*13deg))}.right{transform:translateY(calc(var(--p,0)*7px)) rotate(calc(var(--p,0)*-13deg))}
 .lid{transform-box:fill-box;transform-origin:top;transform:scaleY(calc(.75 - var(--p,0)*.6))}
 .arm{transform-origin:330px 540px;transform:rotate(calc(8deg - var(--p,0)*16deg + var(--m,0)*-5deg)) scale(calc(.9 + var(--p,0)*.18))}
-.sheepish,.smile{opacity:0}
+.sheepish,.smile,.flat{opacity:0}
 .kind .smile{opacity:1}.kind .mouth{opacity:0;transform:scaleY(calc(var(--m,0)*1.2))}.kind .lid{transform:scaleY(.45)}
 .kind .left{transform:translateY(-5px) rotate(-13deg)}.kind .right{transform:translateY(-5px) rotate(13deg)}
 .call .kind .smile{opacity:calc(1 - var(--m,0)*3)}.call .kind .mouth{opacity:calc(var(--m,0)*3)}
+/* Before a word is said, every caller wears the same face. */
+.still .arm{opacity:0}.still .mouth,.call .still .mouth{opacity:0}.still .flat,.call.still .flat{opacity:1}
+.still .smile,.call.still .smile{opacity:0}.still .lid,.call.still .lid{transform:scaleY(.45)}
+.still .left,.call.still .left{transform:rotate(-9deg)}.still .right,.call.still .right{transform:rotate(9deg)}
+.call.still .mouth{opacity:0}
 .edge{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 5rem 1.2rem rgba(150,20,10,calc(var(--p,0)*.85))}
 .self,.caller{position:absolute;right:.6rem;top:.6rem;background:var(--neel);border:2px solid var(--lime);border-radius:.4rem;font-size:min(.8rem,4vw);line-height:1.3;text-align:center;padding:.3rem .5rem;max-width:45%}
 .caller{font-weight:700;font-size:min(1rem,5vw)}
@@ -142,6 +147,13 @@ p.msg.typing{font-size:.9rem;color:#5a4a36}
 .call .acts .red{min-height:48px}
 .video.tall{grid-area:1/1/3/2}
 }
+.code-pic{flex-direction:column;align-items:center;background:var(--paper);border:2px solid #cdb98a;border-radius:1rem;padding:.5rem;width:min(11rem,70%)}
+.code-pic .qr,.code-pic svg{width:100%;display:block}.code-pic figcaption{font-size:.9rem;font-weight:700}
+.spent{color:var(--ink)}.call .spent{margin:0 .9rem .3rem;font-size:min(.85rem,4.4vw);line-height:1.3}.spent[hidden]{display:none}
+.pin{border:2px solid var(--geru);border-radius:.5rem;padding:.6rem .8rem;font-weight:700;text-align:center}
+.family>p{flex:1 1 9rem}.family{flex-wrap:wrap;max-width:100%;align-self:stretch;align-items:center;color:var(--ink)}.family .avatar{width:min(3.6rem,18vw);height:min(3.6rem,18vw)}
+.ended{align-items:center;text-align:center;justify-content:safe center}.ended .bust{width:min(9rem,45vw,24vh);aspect-ratio:1;flex:none;border:6px solid var(--brass)}.ended button{width:100%}
+.words h1[tabindex]:focus{outline:none;box-shadow:none}
 /* replay, trunk, menus */
 .trick{display:grid;grid-template-columns:min(3.6rem,15vw) minmax(0,1fr);gap:.2rem .9rem;align-items:center;padding:.9rem 0;border-top:2px dashed var(--geru);align-content:start}
 .trick p{grid-column:1/-1}.trick h2{font-size:min(1.4rem,8vw)}.trick .prop svg{width:100%}

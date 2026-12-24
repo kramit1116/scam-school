@@ -40,7 +40,7 @@ const kadak: Story = {
 };
 
 const mohan: Story = {
-  id: 'mohan', kind: 'genuine', channel: 'call', who: 'nMohan', costume: 'mohan', habit: 'hReal',
+  id: 'mohan', kind: 'genuine', channel: 'call', who: 'nMohan', costume: 'mohan', habit: 'hReal', family: 'fMohan',
   signs: ['gNoFee', 'gNoHurry', 'gCome', 'gCallBack'],
   nodes: {
     start: {
@@ -61,7 +61,7 @@ const newOpening = {
 };
 
 const fakeNumber: Story = {
-  id: 'newnumber', kind: 'scam', channel: 'chat', who: 'nNewNo', costume: 'stranger', unsaved: true, habit: 'hNumber',
+  id: 'newnumber', kind: 'scam', channel: 'chat', who: 'nNewNo', costume: 'stranger', unsaved: true, habit: 'hNumber', family: 'fNewNo',
   nodes: {
     start: {
       ...newOpening,
@@ -83,7 +83,7 @@ const fakeNumber: Story = {
 };
 
 const realNumber: Story = {
-  id: 'meenunew', kind: 'genuine', channel: 'chat', who: 'nNewNo', costume: 'meenu', unsaved: true, habit: 'hNumber',
+  id: 'meenunew', kind: 'genuine', channel: 'chat', who: 'nNewNo', costume: 'meenu', unsaved: true, habit: 'hNumber', family: 'fMeenuNew',
   signs: ['gNoFee', 'gNoHurry', 'gNoSecret', 'gCallBack'],
   nodes: {
     start: {
@@ -99,10 +99,10 @@ const realNumber: Story = {
 };
 
 const scan: Story = {
-  id: 'scan', kind: 'scam', channel: 'chat', who: 'nBuyer', costume: 'buyer', habit: 'hPin',
+  id: 'scan', kind: 'scam', channel: 'chat', who: 'nBuyer', costume: 'buyer', habit: 'hPin', family: 'fScan',
   nodes: {
     start: {
-      lines: [{ k: 'q1', prop: 'sweet' }, { k: 'q2', prop: 'key' }],
+      lines: [{ k: 'q1', prop: 'sweet' }, { k: 'q2', prop: 'key', art: 'qr' }],
       choices: [{ k: 'cScan', to: 'payit' }, { k: 'cWhyScan', to: 'why' }, { k: 'cAskFamily', end: 'asked' }],
     },
     why: { lines: [{ k: 'q4', prop: 'key' }], choices: [{ k: 'cScan', to: 'payit' }, { k: 'cAskFamily', end: 'asked' }] },
@@ -113,7 +113,7 @@ const scan: Story = {
 };
 
 const parcel: Story = {
-  id: 'parcel', kind: 'scam', channel: 'sms', who: 'nParcel', costume: 'courier', habit: 'hLink',
+  id: 'parcel', kind: 'scam', channel: 'sms', who: 'nParcel', costume: 'courier', habit: 'hLink', family: 'fParcel',
   nodes: {
     start: {
       lines: [{ k: 'p1', prop: 'clock' }, { k: 'p2', prop: 'clock' }],
@@ -154,7 +154,7 @@ const power: Story = {
 };
 
 const bank: Story = {
-  id: 'bank', kind: 'genuine', channel: 'call', who: 'nBank', costume: 'bank', habit: 'hCall',
+  id: 'bank', kind: 'genuine', channel: 'call', who: 'nBank', costume: 'bank', habit: 'hCall', family: 'fBank',
   signs: ['gNoCode', 'gNoFee', 'gNoHurry', 'gCallBack'],
   nodes: {
     start: {
@@ -166,7 +166,7 @@ const bank: Story = {
 };
 
 const job: Story = {
-  id: 'job', kind: 'scam', channel: 'chat', who: 'nJob', costume: 'ria', habit: 'hEarn',
+  id: 'job', kind: 'scam', channel: 'chat', who: 'nJob', costume: 'ria', habit: 'hEarn', family: 'fJob',
   nodes: {
     start: {
       lines: [{ k: 'j1', prop: 'sweet' }],
@@ -183,7 +183,7 @@ const job: Story = {
 };
 
 const group: Story = {
-  id: 'group', kind: 'scam', channel: 'group', who: 'nGroup', costume: 'guru', habit: 'hEarn',
+  id: 'group', kind: 'scam', channel: 'group', who: 'nGroup', costume: 'guru', habit: 'hEarn', family: 'fGroup',
   nodes: {
     start: {
       lines: [
@@ -203,7 +203,7 @@ const group: Story = {
 };
 
 const share: Story = {
-  id: 'share', kind: 'scam', channel: 'call', who: 'nHelper', costume: 'helper', habit: 'hShare',
+  id: 'share', kind: 'scam', channel: 'call', who: 'nHelper', costume: 'helper', habit: 'hShare', family: 'fShare',
   nodes: {
     start: {
       lines: [{ k: 'h1', prop: 'cap', power: 0.45 }, { k: 'h2', prop: 'key', power: 0.65 }],
@@ -221,5 +221,6 @@ const share: Story = {
 };
 
 /** In the order the pretend phone delivers them. The first is the one everybody plays. */
-export const stories: Story[] = [kadak, mohan, fakeNumber, realNumber, scan, parcel, power, bank, job, group, share];
+// The two new-number stories are kept apart: side by side, the order would give the second one away.
+export const stories: Story[] = [kadak, mohan, fakeNumber, scan, parcel, realNumber, power, bank, job, group, share];
 export const allStories: Story[] = [meenu, ...stories];

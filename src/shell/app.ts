@@ -163,7 +163,9 @@ window.addEventListener('click', guard);
 // Whoever presses something has heard enough.
 window.addEventListener('click', (e) => {
   const pressed = (e.target as Element).closest('button,a');
-  if (pressed && pressed.id !== 'read') stopReading();
+  if (!pressed || pressed.id === 'read') return;
+  stopReading();
+  hush();
 }, true);
 
 export interface Frame {
