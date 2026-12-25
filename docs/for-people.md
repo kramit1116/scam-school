@@ -4,7 +4,7 @@ Nothing here has been tried with real people yet.
 
 ## Try it (15 minutes)
 
-1. `npm install && npm start`, then open http://localhost:4173 on a phone on the same network, or in a narrow browser window. Sound on.
+1. Open https://scam-school.vercel.app on a phone, sound on. (Or `npm install && npm start`, then http://localhost:4173 in a narrow browser window.)
 2. Play as if you had never seen it: language, "I am ready", Meenu, the inspector.
 3. Then hand it to someone older and say only "try this". Do not help. Watch.
 

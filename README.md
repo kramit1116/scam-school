@@ -15,6 +15,11 @@ If it happens to you: ring **1930**, or go to **cybercrime.gov.in**
 
 **Not tested with real people yet.** Nobody knows from evidence that it changes what a person does on a real call.
 
+## Try it
+
+**https://scam-school.vercel.app** opens on a phone or a computer. There is nothing to sign up for. After one visit it
+works with no network, and "Add to Home Screen" installs it.
+
 ## Run it
 
 ```sh
@@ -24,8 +29,7 @@ npm start
 
 Then open http://localhost:4173. Node 22 or newer. `npm run dev` serves it while you change it.
 
-It is a web app: after one visit it works with no network, and a phone's "Add to Home Screen" installs it. It is not
-published anywhere yet. To host it, run `npm run build` and serve the `dist/` folder over HTTPS from any static host.
+To host your own copy, run `npm run build` and serve the `dist/` folder over HTTPS from any static host.
 
 ## What is in it
 
@@ -80,6 +84,6 @@ first visit with only the keyboard, and play a story with the network off.
   written words and a wordless bark. The spoken path has only been tested with a stand-in voice.
 - Seen only in headless Chromium. Not tried on a real phone, with a real screen reader, or on iOS.
 - The scammers' lines are short and silly on purpose. Real ones are smoother.
-- There is no Android package: that needs a public web address first.
+- There is no Android package. "Add to Home Screen" installs it.
 
 Code under the MIT licence. Fonts and their licences are in [CREDITS.md](CREDITS.md).

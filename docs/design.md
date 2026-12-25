@@ -154,7 +154,7 @@ phone's settings. The narrator and buttons are read aloud on a tap of one large 
 - Progress is one small `localStorage` record: stories seen, language, shouting or not. "Forget everything" clears it. No network calls.
 - Budget: under 450 KB in the first load, Devanagari fonts included (the three needed are about 280 KB). Mukta Devanagari may be cut to one weight.
 - APK: optional and last, in CI. Speech in a WebView is unreliable, so it must open in the browser engine (a Trusted Web Activity), which needs a
-  public address. Until the owner publishes, "Add to Home Screen" is the way to install.
+  public address. The web app is at https://scam-school.vercel.app; "Add to Home Screen" is the way to install.
 
 ## Choices not taken
 
