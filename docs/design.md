@@ -168,7 +168,7 @@ phone's settings. The narrator and buttons are read aloud on a tap of one large 
 
 ## Facts for the screen and README
 
-Government sites cannot be opened from the build session; these come from search results. The owner should open the first two once.
+These come from search results, because the government sites could not be opened while building. Open the first two once to check them.
 
 | Fact | Source |
 |---|---|
@@ -208,5 +208,5 @@ The 1600 rule goes in "Real help" as a small note, never as "1600 means safe". T
 5. **Offline and finished.** Service worker, manifest, icons (his cap on brass), weight. *Check:* with the network off after one load, a whole
    story plays; first load under 450 KB, in `results/weight.json`. Then "Done means" in RULES.md, and delete `prototype/`.
 
-`docs/for-people.md` should ask the owner: did your heart speed up; did the silence feel like relief; would your grandmother press the
+`docs/for-people.md` should ask: did your heart speed up; did the silence feel like relief; would your grandmother press the
 red button without being told; is the Hindi how people talk; was anyone upset afterwards.
